@@ -646,7 +646,7 @@ function renderHome(){
       </div>
       ${p.title?`<div class="title">${esc(p.title)}</div>`:''}
       <div class="body">${esc(p.body)}</div>
-      ${canDelete(p.by)?`<button class="del-link" onclick="del('posts','${p.id}')">삭제</button>`:''}
+      ${canDelete(p.by)?`<div style="display:flex;gap:18px;justify-content:center;margin-top:10px"><button class="del-link" style="width:auto;margin:0;color:var(--muted)" onclick="openPost('${p.id}')">수정</button><button class="del-link" style="width:auto;margin:0" onclick="del('posts','${p.id}')">삭제</button></div>`:''}
     </div>`;
   });
   return h;
@@ -699,7 +699,7 @@ function renderEvents(){
         <button class="${my==='no'?'on no':''}" onclick="rsvp('${e.id}','no')">불참<span class="c">${cnt.no}</span></button>
       </div>
       ${yesNames.length?`<div class="attendees">${yesNames.map(n=>`<span class="att-pill">🏁 ${esc(n)}</span>`).join('')}</div>`:''}
-      ${canDelete(e.by)?`<button class="del-link" onclick="del('events','${e.id}')">모임 삭제</button>`:''}
+      ${canDelete(e.by)?`<div style="display:flex;gap:18px;justify-content:center;margin-top:10px"><button class="del-link" style="width:auto;margin:0;color:var(--muted)" onclick="openEvent('${e.id}')">모임 수정</button><button class="del-link" style="width:auto;margin:0" onclick="del('events','${e.id}')">모임 삭제</button></div>`:''}
     </div>`;
   });
   return h;
@@ -724,7 +724,7 @@ function renderSpots(){
       ${s.desc?`<div class="desc">${esc(s.desc)}</div>`:''}
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
         ${s.mapUrl?`<a class="maplink" href="${esc(s.mapUrl)}" target="_blank" rel="noopener">📍 네이버 지도 열기</a>`:'<span class="byline">by '+esc(s.by||'')+'</span>'}
-        ${canDelete(s.by)?`<button class="del-link" style="width:auto;margin:0;font-size:12px" onclick="del('spots','${s.id}')">삭제</button>`:''}
+        ${canDelete(s.by)?`<span style="display:flex;gap:14px"><button class="del-link" style="width:auto;margin:0;font-size:12px;color:var(--muted)" onclick="openSpot('${s.id}')">수정</button><button class="del-link" style="width:auto;margin:0;font-size:12px" onclick="del('spots','${s.id}')">삭제</button></span>`:''}
       </div>
     </div>`;
   });
@@ -807,64 +807,73 @@ const sheetBg=document.getElementById('sheetBg'), sheetEl=document.getElementByI
 function openSheet(html){ sheetEl.innerHTML='<div class="grab"></div>'+html; sheetBg.classList.add('on'); }
 function closeSheet(){ sheetBg.classList.remove('on'); }
 
-function openPost(){
-  openSheet(`<h3>새 글</h3><p class="sh-sub">공지 또는 자유글을 남겨요.</p>
-    <input id="poTitle" class="field" placeholder="제목 (선택)">
-    <textarea id="poBody" class="field" placeholder="내용을 입력하세요"></textarea>
-    ${isAdmin?`<label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:14px"><input type="checkbox" id="poPin"> 공지로 상단 고정</label>`:''}
-    <button class="btn" onclick="savePost()">등록</button>`);
+function canEdit(by){ const me=MEMBERS[MYID]; return me && (me.name===by || isAdmin); }
+function openPost(editId){
+  const p=editId?POSTS[editId]:null;
+  openSheet(`<h3>${p?'글 수정':'새 글'}</h3><p class="sh-sub">공지 또는 자유글을 남겨요.</p>
+    <input id="poTitle" class="field" placeholder="제목 (선택)" value="${p?esc(p.title||''):''}">
+    <textarea id="poBody" class="field" placeholder="내용을 입력하세요">${p?esc(p.body||''):''}</textarea>
+    ${isAdmin?`<label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:14px"><input type="checkbox" id="poPin" ${p&&p.pinned?'checked':''}> 공지로 상단 고정</label>`:''}
+    <button class="btn" onclick="savePost('${editId||''}')">${p?'수정 완료':'등록'}</button>`);
 }
-function savePost(){
+function savePost(editId){
   const body=document.getElementById('poBody').value.trim(); if(!body){ toast('내용을 입력해주세요'); return; }
-  ref('posts').push({ title:document.getElementById('poTitle').value.trim(), body, pinned:!!(document.getElementById('poPin')&&document.getElementById('poPin').checked), by:MEMBERS[MYID]?.name||'멤버', ts:Date.now() });
-  closeSheet(); toast('등록됐어요');
+  const data={ title:document.getElementById('poTitle').value.trim(), body, pinned:!!(document.getElementById('poPin')&&document.getElementById('poPin').checked) };
+  if(editId){ ref('posts/'+editId).update(data); toast('수정됐어요'); }
+  else { ref('posts').push(Object.assign(data,{ by:MEMBERS[MYID]?.name||'멤버', ts:Date.now() })); toast('등록됐어요'); }
+  closeSheet();
 }
 
-function openEvent(){
+function openEvent(editId){
+  const e=editId?EVENTS[editId]:null;
   const today=new Date().toISOString().slice(0,10);
-  openSheet(`<h3>새 모임</h3><p class="sh-sub">드라이브·모임 일정을 만들어요.</p>
-    <input id="evTitle" class="field" placeholder="모임 이름 (예: 남해 와인딩 투어)">
-    <div class="two"><div><div class="lbl">날짜</div><input id="evDate" class="field" type="date" value="${today}"></div>
-      <div><div class="lbl">시간</div><input id="evTime" class="field" type="time" value="08:00"></div></div>
-    <input id="evPlace" class="field" placeholder="집결 장소">
-    <input id="evMap" class="field" placeholder="지도 링크 (선택, 구글/네이버맵 URL)">
-    <textarea id="evDesc" class="field" placeholder="상세 내용 (선택)"></textarea>
-    <button class="btn" onclick="saveEvent()">모임 만들기</button>`);
+  openSheet(`<h3>${e?'모임 수정':'새 모임'}</h3><p class="sh-sub">드라이브·모임 일정을 만들어요.</p>
+    <input id="evTitle" class="field" placeholder="모임 이름 (예: 남해 와인딩 투어)" value="${e?esc(e.title||''):''}">
+    <div class="two"><div><div class="lbl">날짜</div><input id="evDate" class="field" type="date" value="${e?e.date:today}"></div>
+      <div><div class="lbl">시간</div><input id="evTime" class="field" type="time" value="${e?(e.time||'08:00'):'08:00'}"></div></div>
+    <input id="evPlace" class="field" placeholder="집결 장소" value="${e?esc(e.place||''):''}">
+    <input id="evMap" class="field" placeholder="지도 링크 (선택, 구글/네이버맵 URL)" value="${e?esc(e.mapUrl||''):''}">
+    <textarea id="evDesc" class="field" placeholder="상세 내용 (선택)">${e?esc(e.desc||''):''}</textarea>
+    <button class="btn" onclick="saveEvent('${editId||''}')">${e?'수정 완료':'모임 만들기'}</button>`);
 }
-function saveEvent(){
+function saveEvent(editId){
   const title=document.getElementById('evTitle').value.trim(); if(!title){ toast('모임 이름을 입력해주세요'); return; }
-  ref('events').push({ title, date:document.getElementById('evDate').value, time:document.getElementById('evTime').value,
+  const data={ title, date:document.getElementById('evDate').value, time:document.getElementById('evTime').value,
     place:document.getElementById('evPlace').value.trim(), mapUrl:document.getElementById('evMap').value.trim(),
-    desc:document.getElementById('evDesc').value.trim(), by:MEMBERS[MYID]?.name||'멤버', rsvp:{}, ts:Date.now() });
-  closeSheet(); toast('모임이 만들어졌어요 🏁');
+    desc:document.getElementById('evDesc').value.trim() };
+  if(editId){ ref('events/'+editId).update(data); toast('수정됐어요'); }
+  else { ref('events').push(Object.assign(data,{ by:MEMBERS[MYID]?.name||'멤버', rsvp:{}, ts:Date.now() })); toast('모임이 만들어졌어요 🏁'); }
+  closeSheet();
 }
 
 let pendingSpotMap=null;
-function openSpot(){
+function openSpot(editId){
+  const s=editId?SPOTS[editId]:null;
   pendingSpotMap=null;
-  openSheet(`<h3>코스 · 맛집 공유</h3><p class="sh-sub">좋은 드라이브 코스나 맛집을 추천해요.</p>
+  const cats=['드라이브','와인딩','맛집','카페','포토스팟'];
+  openSheet(`<h3>${s?'코스 · 맛집 수정':'코스 · 맛집 공유'}</h3><p class="sh-sub">좋은 드라이브 코스나 맛집을 추천해요.</p>
     <div class="lbl">종류</div>
-    <select id="spCat" class="field"><option>드라이브</option><option>와인딩</option><option>맛집</option><option>카페</option><option>포토스팟</option></select>
-    <input id="spTitle" class="field" placeholder="이름 (예: 미시령 옛길)">
-    <input id="spArea" class="field" placeholder="지역 (예: 강원 인제)">
+    <select id="spCat" class="field">${cats.map(c=>`<option ${s&&s.cat===c?'selected':''}>${c}</option>`).join('')}</select>
+    <input id="spTitle" class="field" placeholder="이름 (예: 미시령 옛길)" value="${s?esc(s.title||''):''}">
+    <input id="spArea" class="field" placeholder="지역 (예: 강원 인제)" value="${s?esc(s.area||''):''}">
     <div class="lbl">네이버 지도 / 경로 링크</div>
-    <input id="spMap" class="field" placeholder="네이버 지도·경로 공유 링크 붙여넣기">
-    <div class="lbl">코스 지도 이미지 (선택)</div>
+    <input id="spMap" class="field" placeholder="네이버 지도·경로 공유 링크 붙여넣기" value="${s?esc(s.mapUrl||''):''}">
+    <div class="lbl">코스 지도 이미지 ${s&&s.mapImg?'(새로 선택하면 교체돼요)':'(선택)'}</div>
     <p style="font-size:11px;color:var(--dim);margin:-6px 0 8px;line-height:1.5">네이버 지도에서 경로/위치 화면을 캡처해 올리면 코스 지도로 표시돼요. (드라이브·와인딩 추천)</p>
     <input class="field" type="file" accept="image/*" onchange="pickSpotMap(event)">
-    <div id="spMapWrap" style="display:none;margin-bottom:12px"><img id="spMapPrev" style="width:100%;border-radius:12px;max-height:200px;object-fit:cover"></div>
-    <textarea id="spDesc" class="field" placeholder="한마디 추천평"></textarea>
-    <button class="btn" onclick="saveSpot()">공유하기</button>`);
+    <div id="spMapWrap" style="${s&&s.mapImg?'':'display:none;'}margin-bottom:12px"><img id="spMapPrev" src="${s&&s.mapImg?s.mapImg:''}" style="width:100%;border-radius:12px;max-height:200px;object-fit:cover"></div>
+    <textarea id="spDesc" class="field" placeholder="한마디 추천평">${s?esc(s.desc||''):''}</textarea>
+    <button class="btn" onclick="saveSpot('${editId||''}')">${s?'수정 완료':'공유하기'}</button>`);
 }
 function pickSpotMap(e){ const f=e.target.files[0]; if(!f)return; resizeImg(f,d=>{ pendingSpotMap=d; document.getElementById('spMapPrev').src=d; document.getElementById('spMapWrap').style.display='block'; }); }
-function saveSpot(){
+function saveSpot(editId){
   const title=document.getElementById('spTitle').value.trim(); if(!title){ toast('이름을 입력해주세요'); return; }
-  const obj={ cat:document.getElementById('spCat').value, title, area:document.getElementById('spArea').value.trim(),
-    mapUrl:document.getElementById('spMap').value.trim(), desc:document.getElementById('spDesc').value.trim(),
-    by:MEMBERS[MYID]?.name||'멤버', ts:Date.now() };
-  if(pendingSpotMap) obj.mapImg=pendingSpotMap;
-  ref('spots').push(obj);
-  pendingSpotMap=null; closeSheet(); toast('공유됐어요');
+  const data={ cat:document.getElementById('spCat').value, title, area:document.getElementById('spArea').value.trim(),
+    mapUrl:document.getElementById('spMap').value.trim(), desc:document.getElementById('spDesc').value.trim() };
+  if(pendingSpotMap) data.mapImg=pendingSpotMap;
+  if(editId){ ref('spots/'+editId).update(data); toast('수정됐어요'); }
+  else { ref('spots').push(Object.assign(data,{ by:MEMBERS[MYID]?.name||'멤버', ts:Date.now() })); toast('공유됐어요'); }
+  pendingSpotMap=null; closeSheet();
 }
 
 function openGallery(){
