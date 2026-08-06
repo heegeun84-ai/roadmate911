@@ -263,24 +263,22 @@
   <div id="gateProfile" class="gate hidden">
     <div class="eyebrow" style="text-align:center;margin-bottom:20px;">YOUR OWNER CARD</div>
     <div class="gate-card">
-      <h2>내 오너 카드 만들기</h2>
+      <h2>새 멤버 가입</h2>
       <p class="sub">멤버 도감에 올라갈 내 정보예요. 나중에 언제든 수정할 수 있어요.</p>
-      <div class="lbl">닉네임 *</div>
-      <input id="pfName" class="field" placeholder="예: 길벗">
+      <div class="lbl">이름 *</div>
+      <input id="pfName" class="field" placeholder="예: 홍길동">
+      <div class="lbl">로그인 PIN * (숫자 4자리)</div>
+      <input id="pfPin" class="field code-in" inputmode="numeric" maxlength="4" placeholder="••••">
       <div class="lbl">내 차 색상</div>
       <div id="pfSwatches" class="swatches"></div>
       <input id="pfColorName" class="field" placeholder="색상 이름 (예: Guards Red)">
       <div class="two">
         <div><div class="lbl">연식</div><input id="pfYear" class="field" placeholder="예: 2023" inputmode="numeric"></div>
-        <div><div class="lbl">변속기</div>
-          <select id="pfTrans" class="field"><option value="PDK">PDK</option><option value="MT">수동(MT)</option></select>
-        </div>
+        <div><div class="lbl">지역</div><input id="pfRegion" class="field" placeholder="예: 송파"></div>
       </div>
-      <div class="lbl">옵션 / 스펙 (자유)</div>
-      <input id="pfSpec" class="field" placeholder="예: 스포츠 크로노 · 카본 인테리어">
       <div class="lbl">한줄 소개</div>
       <input id="pfBio" class="field" placeholder="예: 주말 새벽 와인딩 러버 🏁">
-      <button class="btn" onclick="saveProfile()">입장 완료</button>
+      <button class="btn" onclick="saveProfile()">가입 완료</button>
     </div>
   </div>
 
@@ -536,19 +534,11 @@ async function sha(s){ s='gilbut:'+s;
 }
 async function claimMember(id){
   const m=MEMBERS[id]; if(!m) return;
-  if(m.pinHash){
-    const p=prompt(`${m.name} 님의 PIN(숫자 4자리)을 입력하세요`);
-    if(p===null) return;
-    if(await sha(p.trim())!==m.pinHash){ toast('PIN이 올바르지 않아요'); return; }
-  } else {
-    const p1=prompt(`${m.name} 님, 본인 확인용 PIN을 설정하세요.\n숫자 4자리 (다음부터 이 이름으로 입장할 때 필요해요)`);
-    if(p1===null) return;
-    if(!/^\d{4}$/.test((p1||'').trim())){ toast('숫자 4자리로 설정해주세요'); return; }
-    const p2=prompt('확인을 위해 PIN을 한 번 더 입력하세요');
-    if(p2===null) return;
-    if(p1.trim()!==p2.trim()){ toast('PIN이 일치하지 않아요'); return; }
-    await ref('members/'+id+'/pinHash').set(await sha(p1.trim()));
-  }
+  const target = m.pinHash || await sha('0000'); // 기존 멤버 초기 PIN: 0000
+  const p=prompt(`${m.name} 님의 로그인 PIN(숫자 4자리)을 입력하세요` + (m.pinHash?'':'\n(초기 PIN: 0000 · 입장 후 내 카드에서 변경하세요)'));
+  if(p===null) return;
+  if(await sha((p||'').trim())!==target){ toast('PIN이 올바르지 않아요'); return; }
+  if(!m.pinHash){ ref('members/'+id+'/pinHash').set(await sha('0000')); } // 초기값 저장
   MYID=id; localStorage.setItem('gilbut_myid',id);
   toast('환영합니다, '+(m.name||'')+'님 🏁'); enterApp();
 }
@@ -571,14 +561,15 @@ function buildSwatches(){
     wrap.appendChild(b);
   });
 }
-function saveProfile(){
+async function saveProfile(){
   const name=document.getElementById('pfName').value.trim();
-  if(!name){ toast('닉네임을 입력해주세요'); return; }
+  if(!name){ toast('이름을 입력해주세요'); return; }
+  const pin=(document.getElementById('pfPin').value||'').trim();
+  if(!/^\d{4}$/.test(pin)){ toast('로그인 PIN을 숫자 4자리로 설정해주세요'); return; }
   const m={ name, colorHex:pfColor, colorName:document.getElementById('pfColorName').value.trim()||colorOf(pfColor),
-    year:document.getElementById('pfYear').value.trim(), trans:document.getElementById('pfTrans').value,
-    spec:document.getElementById('pfSpec').value.trim(), bio:document.getElementById('pfBio').value.trim(), ts:Date.now() };
-  if(MYID && MEMBERS[MYID]){ ref('members/'+MYID).update(m); }
-  else { const id=ref('members').push(m).key; MYID=id; localStorage.setItem('gilbut_myid',id); }
+    year:document.getElementById('pfYear').value.trim(), region:document.getElementById('pfRegion').value.trim(),
+    bio:document.getElementById('pfBio').value.trim(), pinHash:await sha(pin), ts:Date.now() };
+  const id=ref('members').push(m).key; MYID=id; localStorage.setItem('gilbut_myid',id);
   toast('환영합니다, '+name+'님 🏁'); enterApp();
 }
 
