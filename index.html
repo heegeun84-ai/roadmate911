@@ -417,6 +417,7 @@ function boot(){
     afterConfig(v);
   });
   ref('members').on('value', s=>{ MEMBERS = s.val()||{};
+    if(USE_FB && !rosterRepairTried && Object.keys(MEMBERS).length===0){ rosterRepairTried=true; seedRoster(); } // 명단이 비면 자동 복구
     const gi=document.getElementById('gateIdentity');
     if(gi && !gi.classList.contains('hidden')) showIdentity(); // 명단이 늦게 도착해도 본인 선택 화면 갱신
     if(curTab==='members')render(); refreshHomeIfNeeded(); });
@@ -452,10 +453,16 @@ const ROSTER = [
   {name:'이진홍', bio:"'88 · 마구타"},
   {name:'최봉호', bio:"'79 · 개포"}
 ];
+let rosterRepairTried=false;
+function seedRoster(){
+  // 고정 키(m01~m14)로 넣어 중복/레이스 방지, 여러 기기에서 동시에 실행돼도 안전
+  ROSTER.forEach((m,i)=>{ const key='m'+String(i+1).padStart(2,'0');
+    ref('members/'+key).update(Object.assign({ colorHex:'#3A3E45', colorName:'', year:'', ts:1754400000000+i }, m)); });
+}
 function seed(){
   ref('config').set(Object.assign({}, DEFAULT_CFG, {seeded:true}));
   const now = Date.now();
-  ROSTER.forEach((m,i)=> ref('members').push(Object.assign({ colorHex:'#3A3E45', colorName:'', trans:'PDK', year:'', spec:'', ts:now+i }, m)) );
+  seedRoster();
   const d = new Date(now + 7*864e5);
   ref('events').push({
     title:'남해안 오픈톱 와인딩 투어', date:d.toISOString().slice(0,10), time:'08:00',
