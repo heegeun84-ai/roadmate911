@@ -301,7 +301,7 @@
 /* ================= CONFIG ================= */
 // Firebase를 채우면 14명이 실시간으로 데이터를 공유합니다.
 // 비워두면(___) 이 기기에서만 저장되는 데모 모드로 동작합니다.
-const FB_CONFIG = { apiKey:"___", authDomain:"___", databaseURL:"___", projectId:"___" };
+const FB_CONFIG = { apiKey:"AIzaSyC5FjDGZgrTK0IOnL18FZAkf9zOS692yJU", authDomain:"roadmate911.firebaseapp.com", databaseURL:"https://roadmate911-default-rtdb.firebaseio.com", projectId:"roadmate911" };
 const USE_FB = !!(FB_CONFIG.databaseURL && FB_CONFIG.databaseURL.indexOf("___") === -1);
 let fdb = null;
 if (USE_FB) { try { firebase.initializeApp(FB_CONFIG); fdb = firebase.database(); } catch(e){ console.error('Firebase init 실패', e); } }
