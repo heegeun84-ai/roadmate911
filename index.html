@@ -523,9 +523,27 @@ function showIdentity(){
   </button>`).join('');
 }
 function showNewMember(){ show('gateProfile'); buildSwatches(); }
-function claimMember(id){
+async function sha(s){ s='gilbut:'+s;
+  if(window.crypto&&crypto.subtle){ try{ const buf=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join(''); }catch(e){} }
+  let h=5381; for(let i=0;i<s.length;i++) h=((h*33)^s.charCodeAt(i))>>>0; return 'f'+h.toString(16);
+}
+async function claimMember(id){
+  const m=MEMBERS[id]; if(!m) return;
+  if(m.pinHash){
+    const p=prompt(`${m.name} 님의 PIN(숫자 4자리)을 입력하세요`);
+    if(p===null) return;
+    if(await sha(p.trim())!==m.pinHash){ toast('PIN이 올바르지 않아요'); return; }
+  } else {
+    const p1=prompt(`${m.name} 님, 본인 확인용 PIN을 설정하세요.\n숫자 4자리 (다음부터 이 이름으로 입장할 때 필요해요)`);
+    if(p1===null) return;
+    if(!/^\d{4}$/.test((p1||'').trim())){ toast('숫자 4자리로 설정해주세요'); return; }
+    const p2=prompt('확인을 위해 PIN을 한 번 더 입력하세요');
+    if(p2===null) return;
+    if(p1.trim()!==p2.trim()){ toast('PIN이 일치하지 않아요'); return; }
+    await ref('members/'+id+'/pinHash').set(await sha(p1.trim()));
+  }
   MYID=id; localStorage.setItem('gilbut_myid',id);
-  toast('환영합니다, '+(MEMBERS[id]?.name||'')+'님 🏁'); enterApp();
+  toast('환영합니다, '+(m.name||'')+'님 🏁'); enterApp();
 }
 function submitCode(){
   const v = document.getElementById('codeInput').value.trim().toUpperCase();
@@ -894,7 +912,15 @@ function openMember(id){
     <div class="kv"><span class="k">함께한 기간</span><span>${(()=>{const j=joinInfo(m.joinDate);return j?esc(j.ym+' · '+j.text):'—';})()}</span></div>
     <div class="kv"><span class="k">보유 이력·드림카</span><span style="text-align:right;max-width:62%">${esc(m.history||'—')}</span></div>
     ${(id===MYID||isAdmin)?`<button class="btn ghost" style="margin-top:16px" onclick="editMember('${id}')">${id===MYID?'내 카드 수정':'이 카드 수정 (관리자)'}</button>`:''}
+    ${id===MYID?`<button class="del-link" style="margin-top:12px" onclick="leaveMember()">클럽 탈퇴하기</button>`:''}
     ${(isAdmin&&id!==MYID)?`<button class="del-link" style="margin-top:12px;color:var(--red-2)" onclick="kickMember('${id}')">⚠️ 이 멤버 강제 탈퇴 (관리자)</button>`:''}`);
+}
+function leaveMember(){
+  if(!MYID||!MEMBERS[MYID]) return;
+  if(!confirm('정말 클럽에서 탈퇴할까요?\n내 카드가 삭제되고 명단에서 사라져요. (되돌릴 수 없어요)')) return;
+  ref('members/'+MYID).remove();
+  localStorage.removeItem('gilbut_myid'); MYID=null;
+  closeSheet(); toast('탈퇴 처리됐어요'); routeGate();
 }
 let pendingMemberPhoto=null;
 let editingId=null;
@@ -920,12 +946,20 @@ function editMember(id){
         <div><div class="lbl">가입 (년월)</div><input id="emJoin" class="field" type="month" value="${esc(m.joinDate||'')}"></div></div>
       <div class="lbl">한줄 소개</div><input id="emBio" class="field" value="${esc(m.bio||'')}" placeholder="예: 주말 새벽 와인딩 러버 🏁">
       <div class="lbl">보유 이력 · 드림카</div><input id="emHistory" class="field" value="${esc(m.history||'')}" placeholder="예: 997 → 992 GTS · 드림카 GT3 RS">
-      <button class="btn" onclick="saveMember('${id}')">저장</button>`);
+      <button class="btn" onclick="saveMember('${id}')">저장</button>
+      ${id===MYID?`<button class="del-link" style="margin-top:12px" onclick="changePin('${id}')">🔒 내 PIN 변경</button>`:''}
+      ${(isAdmin&&id!==MYID)?`<button class="del-link" style="margin-top:12px" onclick="resetPin('${id}')">관리자: 이 멤버 PIN 초기화</button>`:''}`);
     const wrap=document.getElementById('emSw');
     const build=()=>{ wrap.innerHTML=''; CAR_COLORS.forEach(([nm,hex])=>{ const b=document.createElement('button'); b.className='sw'+(hex===pfColor?' on':''); b.style.background=hex; b.onclick=()=>{pfColor=hex;document.getElementById('emColorName').value=nm;build();}; wrap.appendChild(b);}); };
     build();
   },260);
 }
+async function changePin(id){
+  const p1=prompt('새 PIN (숫자 4자리)'); if(p1===null) return;
+  if(!/^\d{4}$/.test((p1||'').trim())){ toast('숫자 4자리로 입력해주세요'); return; }
+  await ref('members/'+id+'/pinHash').set(await sha(p1.trim())); toast('PIN이 변경됐어요');
+}
+function resetPin(id){ if(!isAdmin) return; const m=MEMBERS[id]; if(!confirm(`${m?.name||'멤버'} 님의 PIN을 초기화할까요?\n다음 입장 때 새 PIN을 설정하게 돼요.`)) return; ref('members/'+id+'/pinHash').remove(); toast('PIN이 초기화됐어요'); }
 function pickMemberPhoto(e){ const f=e.target.files[0]; if(!f)return; resizeImg(f,d=>{ pendingMemberPhoto=d; const w=document.getElementById('emPhotoWrap'); document.getElementById('emPhoto').src=d; w.style.display='block'; }); }
 function saveMe(){ saveMember(MYID); }
 function saveMember(id){
