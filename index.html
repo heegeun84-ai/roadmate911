@@ -136,6 +136,7 @@
   .mcard .bio{font-size:11.5px;color:var(--dim);margin-top:7px;line-height:1.55;min-height:18px;
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
   .mcard .yr{position:absolute;top:9px;left:11px;font-family:'Poppins';font-weight:700;font-size:11px;color:rgba(255,255,255,.85);background:rgba(0,0,0,.35);padding:2px 7px;border-radius:6px;backdrop-filter:blur(3px);}
+  .mcard .yrc{position:absolute;top:9px;right:11px;font-size:10px;font-weight:700;color:var(--gold);background:rgba(0,0,0,.4);padding:2px 7px;border-radius:6px;backdrop-filter:blur(3px);}
 
   /* events */
   .ev{position:relative;}
@@ -548,6 +549,10 @@ function nextEvent(){
 }
 function ddays(date){ const d=(new Date(date+'T00:00:00')-new Date(new Date().toISOString().slice(0,10)+'T00:00:00'))/864e5; return Math.round(d); }
 function fmtDate(date){ const d=new Date(date+'T00:00:00'); const w=['일','월','화','수','목','금','토'][d.getDay()]; return `${d.getMonth()+1}월 ${d.getDate()}일 (${w})`; }
+function joinInfo(jd){ if(!jd) return null; const p=String(jd).split('-'); const y=+p[0], m=+(p[1]||1); if(!y) return null;
+  const now=new Date(); let months=(now.getFullYear()-y)*12+(now.getMonth()+1-m); if(months<0)months=0;
+  const yy=Math.floor(months/12), mm=months%12;
+  return { badge:(yy+1)+'년차', text:(yy>0?yy+'년 ':'')+(mm>0?mm+'개월':(yy>0?'':'이번 달'))+' 함께', ym:`${y}.${String(m).padStart(2,'0')}` }; }
 
 function renderHome(){
   const ne=nextEvent();
@@ -607,6 +612,7 @@ function renderMembers(){
     h+=`<div class="mcard" onclick="openMember('${m.id}')">
       <div class="hood" style="${hoodStyle}">
         ${m.year?`<div class="yr">'${esc(String(m.year)).slice(-2)}</div>`:''}
+        ${(()=>{const j=joinInfo(m.joinDate);return j?`<div class="yrc">🏁 ${j.badge}</div>`:'';})()}
         ${m.photo?'':carSVG(m.colorHex)}
       </div>
       <div class="who">
@@ -849,6 +855,9 @@ function openMember(id){
     <div class="kv"><span class="k">색상</span><span>${esc(m.colorName||colorOf(m.colorHex)||'—')}</span></div>
     <div class="kv"><span class="k">연식</span><span>${esc(m.year?"'"+String(m.year).slice(-2):'—')}</span></div>
     <div class="kv"><span class="k">지역</span><span>${esc(m.region||'—')}</span></div>
+    <div class="kv"><span class="k">차량번호</span><span>${m.plate?'···'+esc(m.plate):'—'}</span></div>
+    <div class="kv"><span class="k">함께한 기간</span><span>${(()=>{const j=joinInfo(m.joinDate);return j?esc(j.ym+' · '+j.text):'—';})()}</span></div>
+    <div class="kv"><span class="k">보유 이력·드림카</span><span style="text-align:right;max-width:62%">${esc(m.history||'—')}</span></div>
     ${id===MYID?`<button class="btn ghost" style="margin-top:16px" onclick="editMe()">내 카드 수정</button>`:''}`);
 }
 let pendingMemberPhoto=null;
@@ -868,7 +877,10 @@ function editMe(){
       <input id="emColorName" class="field" value="${esc(m.colorName||'')}" placeholder="색상 이름">
       <div class="two"><div><div class="lbl">연식</div><input id="emYear" class="field" value="${esc(m.year||'')}" inputmode="numeric" placeholder="예: 2023"></div>
         <div><div class="lbl">지역</div><input id="emRegion" class="field" value="${esc(m.region||'')}" placeholder="예: 송파"></div></div>
+      <div class="two"><div><div class="lbl">차량번호 끝자리</div><input id="emPlate" class="field" value="${esc(m.plate||'')}" inputmode="numeric" placeholder="예: 7"></div>
+        <div><div class="lbl">가입 (년월)</div><input id="emJoin" class="field" type="month" value="${esc(m.joinDate||'')}"></div></div>
       <div class="lbl">한줄 소개</div><input id="emBio" class="field" value="${esc(m.bio||'')}" placeholder="예: 주말 새벽 와인딩 러버 🏁">
+      <div class="lbl">보유 이력 · 드림카</div><input id="emHistory" class="field" value="${esc(m.history||'')}" placeholder="예: 997 → 992 GTS · 드림카 GT3 RS">
       <button class="btn" onclick="saveMe()">저장</button>`);
     const wrap=document.getElementById('emSw');
     const build=()=>{ wrap.innerHTML=''; CAR_COLORS.forEach(([nm,hex])=>{ const b=document.createElement('button'); b.className='sw'+(hex===pfColor?' on':''); b.style.background=hex; b.onclick=()=>{pfColor=hex;document.getElementById('emColorName').value=nm;build();}; wrap.appendChild(b);}); };
@@ -881,7 +893,8 @@ function saveMe(){
   const upd={ name, nickname:document.getElementById('emNick').value.trim(), colorHex:pfColor,
     colorName:document.getElementById('emColorName').value.trim()||colorOf(pfColor),
     year:document.getElementById('emYear').value.trim(), region:document.getElementById('emRegion').value.trim(),
-    bio:document.getElementById('emBio').value.trim() };
+    plate:document.getElementById('emPlate').value.trim(), joinDate:document.getElementById('emJoin').value,
+    history:document.getElementById('emHistory').value.trim(), bio:document.getElementById('emBio').value.trim() };
   if(pendingMemberPhoto) upd.photo=pendingMemberPhoto;
   ref('members/'+MYID).update(upd);
   pendingMemberPhoto=null; closeSheet(); toast('저장됐어요'); if(curTab==='members')render();
