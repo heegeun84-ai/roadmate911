@@ -95,9 +95,15 @@
   .dcard .lab{font-size:11px;letter-spacing:.2em;color:var(--red-2);font-weight:700;text-transform:uppercase;margin-bottom:8px;}
   .dcard .evt{font-size:19px;font-weight:900;line-height:1.35;margin-bottom:4px;}
   .dcard .meta{font-size:13px;color:var(--muted);position:relative;}
-  .dday{position:absolute;right:18px;top:18px;text-align:right;}
-  .dday .n{font-family:'Poppins';font-weight:900;font-size:34px;line-height:.9;color:#fff;}
-  .dday .u{font-size:11px;color:var(--muted);letter-spacing:.1em;}
+  .dday{position:absolute;right:16px;top:16px;font-family:'Poppins';font-weight:900;font-size:30px;line-height:1;color:#fff;letter-spacing:-.01em;}
+  .dday .du{font-family:'Noto Sans KR';font-size:14px;font-weight:700;color:var(--muted);margin-left:2px;}
+  /* brand crest header */
+  .crest-head{display:flex;align-items:center;gap:14px;padding:6px 4px 18px;}
+  .crest{width:48px;height:auto;flex-shrink:0;filter:drop-shadow(0 6px 14px rgba(199,161,90,.28));}
+  .crest-txt{display:flex;flex-direction:column;line-height:1;}
+  .ct-porsche{font-family:'Poppins';font-weight:800;font-size:13px;letter-spacing:.42em;color:#DDE0E4;}
+  .ct-911{font-family:'Poppins';font-weight:700;font-size:12px;letter-spacing:.14em;color:var(--gold);margin-top:6px;}
+  .ct-sub{font-size:11px;color:var(--muted);letter-spacing:.14em;margin-top:5px;}
   .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0 4px;}
   .stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 10px;text-align:center;}
   .stat .n{font-family:'Poppins';font-weight:800;font-size:22px;color:#fff;}
@@ -119,10 +125,12 @@
   .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
   .mcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;position:relative;cursor:pointer;transition:transform .14s,border-color .14s;}
   .mcard:active{transform:scale(.98);}
-  .mcard .hood{height:66px;position:relative;display:flex;align-items:flex-end;padding:10px;}
+  .mcard .hood{height:78px;position:relative;display:flex;align-items:flex-end;padding:10px;background-size:cover;background-position:center;}
   .mcard .hood svg{position:absolute;right:8px;bottom:6px;width:78px;height:auto;opacity:.9;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));}
   .mcard .who{padding:12px 13px 14px;}
-  .mcard .nk{font-weight:800;font-size:15px;margin-bottom:2px;display:flex;align-items:center;gap:6px;}
+  .mcard .nk{font-weight:800;font-size:15px;margin-bottom:2px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+  .mcard .nkk{font-size:10px;font-weight:700;color:var(--gold);background:rgba(199,161,90,.12);border:1px solid rgba(199,161,90,.3);padding:1px 6px;border-radius:5px;}
+  .nkk{font-size:11px;font-weight:700;color:var(--gold);background:rgba(199,161,90,.12);border:1px solid rgba(199,161,90,.3);padding:2px 8px;border-radius:6px;}
   .mcard .me-tag{font-size:9px;background:var(--red);color:#fff;padding:1px 5px;border-radius:5px;font-weight:700;}
   .mcard .cc{font-size:11.5px;color:var(--muted);}
   .mcard .bio{font-size:11.5px;color:var(--dim);margin-top:7px;line-height:1.55;min-height:18px;
@@ -153,6 +161,9 @@
   .spot h4{font-size:15px;font-weight:800;}
   .spot .area{font-size:12px;color:var(--muted);margin-top:2px;}
   .spot .desc{font-size:13px;color:#CBCFD4;line-height:1.6;margin:9px 0;white-space:pre-wrap;}
+  .spot-map-wrap{display:block;position:relative;border-radius:12px;overflow:hidden;margin:10px 0;border:1px solid var(--line-2);cursor:pointer;}
+  .spot-map{width:100%;max-height:220px;object-fit:cover;display:block;}
+  .spot-map-tag{position:absolute;left:8px;bottom:8px;font-size:11px;font-weight:700;color:#fff;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);padding:4px 9px;border-radius:8px;}
   .maplink{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--red-2);font-weight:700;text-decoration:none;}
   .filters{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px;-ms-overflow-style:none;scrollbar-width:none;}
   .filters::-webkit-scrollbar{display:none;}
@@ -166,6 +177,14 @@
   .gitem .cap{position:absolute;left:0;right:0;bottom:0;padding:16px 10px 8px;font-size:11px;color:#fff;
     background:linear-gradient(transparent,rgba(0,0,0,.75));display:flex;justify-content:space-between;align-items:flex-end;}
   .gitem .lk{display:flex;align-items:center;gap:3px;}
+  .albgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+  .alb{cursor:pointer;transition:transform .14s;}
+  .alb:active{transform:scale(.97);}
+  .alb-cover{aspect-ratio:4/3;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;font-size:30px;opacity:1;}
+  .alb-nm{font-weight:700;font-size:13.5px;margin-top:8px;}
+  .alb-ct{font-size:11px;color:var(--muted);margin-top:1px;}
+  .backlink{color:var(--muted);cursor:pointer;font-weight:600;}
+  .backlink:active{color:var(--red-2);}
 
   /* bottom tabs */
   .tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:50;
@@ -334,10 +353,11 @@ function ref(path){
 /* ================= state ================= */
 const DEFAULT_CFG = { clubName:'길벗 ROAD MATE', tagline:'PORSCHE 911 CARRERA 4 GTS CABRIOLET', inviteCode:'GILBUT911', adminPin:'1911', seeded:false };
 let CFG = Object.assign({}, DEFAULT_CFG);
-let MEMBERS = {}, EVENTS = {}, SPOTS = {}, GALLERY = {}, POSTS = {};
+let MEMBERS = {}, EVENTS = {}, SPOTS = {}, GALLERY = {}, ALBUMS = {}, POSTS = {};
 let MYID = localStorage.getItem('gilbut_myid') || null;
 let curTab = 'home';
 let spotFilter = 'all';
+let curAlbum = null;
 
 const CAR_COLORS = [
   ['Guards Red','#D5001C'],['Carmine Red','#96060F'],['Racing Yellow','#F5C500'],
@@ -365,6 +385,28 @@ function carSVG(hex){
   </svg>`;
 }
 
+/* club crest emblem (custom club badge — not the official Porsche trademark) */
+function crestSVG(){
+  return `<svg viewBox="0 0 60 74" class="crest" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EBD08A"/><stop offset=".5" stop-color="#C7A15A"/><stop offset="1" stop-color="#8F6B27"/></linearGradient></defs>
+    <path d="M30 2 L56 11 V40 C56 57 44 67 30 72 C16 67 4 57 4 40 V11 Z" fill="url(#gold)"/>
+    <path d="M30 7 L51 14.5 V40 C51 54 41 62.5 30 66.5 C19 62.5 9 54 9 40 V14.5 Z" fill="#131417"/>
+    <g>${[0,1,2,3,4,5].map(i=>`<rect x="${9+i*7}" y="17" width="7" height="6" fill="${i%2?'#EDEEF0':'#2A2D33'}"/>`).join('')}</g>
+    <text x="30" y="45" text-anchor="middle" font-family="Poppins,sans-serif" font-weight="800" font-size="16" fill="url(#gold)">911</text>
+    <path d="M15 55 h30" stroke="#D5001C" stroke-width="3" stroke-linecap="round"/>
+  </svg>`;
+}
+/* shared image resize helper */
+function resizeImg(file, cb, max, q){ max=max||1200; q=q||0.72;
+  const rd=new FileReader();
+  rd.onload=ev=>{ const img=new Image(); img.onload=()=>{
+    let w=img.width,h=img.height; if(w>max||h>max){ const r=Math.min(max/w,max/h); w=Math.round(w*r); h=Math.round(h*r); }
+    const cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.getContext('2d').drawImage(img,0,0,w,h);
+    cb(cv.toDataURL('image/jpeg',q));
+  }; img.src=ev.target.result; };
+  rd.readAsDataURL(file);
+}
+
 /* ================= boot ================= */
 function boot(){
   ref('config').on('value', s=>{
@@ -377,6 +419,7 @@ function boot(){
   ref('events').on('value',  s=>{ EVENTS  = s.val()||{}; if(curTab==='events'||curTab==='home')render(); });
   ref('spots').on('value',   s=>{ SPOTS   = s.val()||{}; if(curTab==='spots')render(); });
   ref('gallery').on('value', s=>{ GALLERY = s.val()||{}; if(curTab==='gallery'||curTab==='home')render(); });
+  ref('albums').on('value',  s=>{ ALBUMS  = s.val()||{}; if(curTab==='gallery')render(); });
   ref('posts').on('value',   s=>{ POSTS   = s.val()||{}; if(curTab==='home')render(); });
 }
 let seededOnce=false;
@@ -507,16 +550,22 @@ function ddays(date){ const d=(new Date(date+'T00:00:00')-new Date(new Date().to
 function fmtDate(date){ const d=new Date(date+'T00:00:00'); const w=['일','월','화','수','목','금','토'][d.getDay()]; return `${d.getMonth()+1}월 ${d.getDate()}일 (${w})`; }
 
 function renderHome(){
-  const me=MEMBERS[MYID]||{};
   const ne=nextEvent();
   let h='';
+  // brand crest header
+  h+=`<div class="crest-head">${crestSVG()}
+    <div class="crest-txt">
+      <div class="ct-porsche">PORSCHE</div>
+      <div class="ct-911">911 CARRERA 4 GTS</div>
+      <div class="ct-sub">길벗 · ROAD MATE</div>
+    </div></div>`;
   // dashboard next event
   if(ne){
     const dd=ddays(ne.date);
-    const ddTxt = dd===0?'D-DAY':(dd>0?'D-'+dd:'지남');
+    const ddTxt = dd===0?'D-DAY':(dd>0?('D-'+dd):'종료');
     h+=`<div class="dcard" onclick="go('events')">
       <div class="lab">NEXT DRIVE</div>
-      <div class="dday"><div class="n">${dd===0?'D':dd}</div><div class="u">${dd===0?'DAY':'DAYS'}</div></div>
+      <div class="dday">${ddTxt}${dd>0?'<span class="du">일</span>':''}</div>
       <div class="evt">${esc(ne.title)}</div>
       <div class="meta">${fmtDate(ne.date)} ${ne.time||''} · ${esc(ne.place||'')}</div>
     </div>`;
@@ -554,15 +603,15 @@ function renderMembers(){
   if(!list.length) return h+`<div class="empty"><span class="em">🏎️</span>아직 등록된 멤버가 없어요.</div>`;
   h+='<div class="mgrid">';
   list.forEach(m=>{
-    const t=textOn(m.colorHex);
+    const hoodStyle = m.photo ? `background-image:url(${m.photo});background-size:cover;background-position:center` : `background:${m.colorHex||'#333'}`;
     h+=`<div class="mcard" onclick="openMember('${m.id}')">
-      <div class="hood" style="background:${m.colorHex||'#333'}">
+      <div class="hood" style="${hoodStyle}">
         ${m.year?`<div class="yr">'${esc(String(m.year)).slice(-2)}</div>`:''}
-        ${carSVG(m.colorHex)}
+        ${m.photo?'':carSVG(m.colorHex)}
       </div>
       <div class="who">
-        <div class="nk">${esc(m.name)}${m.id===MYID?'<span class="me-tag">ME</span>':''}</div>
-        <div class="cc">${esc(m.colorName||colorOf(m.colorHex)||'—')} · ${esc(m.trans||'PDK')}</div>
+        <div class="nk">${esc(m.name)}${m.nickname?`<span class="nkk">${esc(m.nickname)}</span>`:''}${m.id===MYID?'<span class="me-tag">ME</span>':''}</div>
+        <div class="cc">${esc(m.colorName||colorOf(m.colorHex)||'—')}${m.region?' · '+esc(m.region):''}</div>
         <div class="bio">${esc(m.bio||'')}</div>
       </div>
     </div>`;
@@ -612,9 +661,12 @@ function renderSpots(){
     h+=`<div class="card spot">
       <div class="st"><span class="cat" style="background:${st[0]}22;color:${st[1]};border:1px solid ${st[0]}">${esc(s.cat)}</span>
         <div style="flex:1"><h4>${esc(s.title)}</h4><div class="area">${esc(s.area||'')}</div></div></div>
+      ${s.mapImg?(s.mapUrl
+        ? `<a class="spot-map-wrap" href="${esc(s.mapUrl)}" target="_blank" rel="noopener"><img class="spot-map" src="${s.mapImg}" alt="코스 지도"><span class="spot-map-tag">🗺️ 코스 지도 · 네이버 열기</span></a>`
+        : `<div class="spot-map-wrap" onclick="openSpotMap('${s.id}')"><img class="spot-map" src="${s.mapImg}" alt="코스 지도"><span class="spot-map-tag">🗺️ 코스 지도</span></div>`):''}
       ${s.desc?`<div class="desc">${esc(s.desc)}</div>`:''}
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
-        ${s.mapUrl?`<a class="maplink" href="${esc(s.mapUrl)}" target="_blank" rel="noopener">📍 지도 열기</a>`:'<span class="byline">by '+esc(s.by||'')+'</span>'}
+        ${s.mapUrl?`<a class="maplink" href="${esc(s.mapUrl)}" target="_blank" rel="noopener">📍 네이버 지도 열기</a>`:'<span class="byline">by '+esc(s.by||'')+'</span>'}
         ${canDelete(s.by)?`<button class="del-link" style="width:auto;margin:0;font-size:12px" onclick="del('spots','${s.id}')">삭제</button>`:''}
       </div>
     </div>`;
@@ -624,9 +676,34 @@ function renderSpots(){
 function setSpotFilter(k){ spotFilter=k; render(); }
 
 function renderGallery(){
-  let h=`<div class="sec-title" style="margin-top:4px"><h3>갤러리</h3><button class="add" onclick="openGallery()">＋ 사진 올리기</button></div>`;
-  const list=Object.entries(GALLERY).map(([id,g])=>({id,...g})).sort((a,b)=>b.ts-a.ts);
-  if(!list.length) return h+`<div class="empty"><span class="em">📸</span>아직 사진이 없어요.<br>투어의 순간을 남겨보세요.</div>`;
+  return curAlbum===null ? renderAlbumList() : renderAlbumPhotos(curAlbum);
+}
+function renderAlbumList(){
+  let h=`<div class="sec-title" style="margin-top:4px"><h3>갤러리 · 앨범</h3><button class="add" onclick="openAlbum()">＋ 새 앨범</button></div>`;
+  const photos=Object.entries(GALLERY).map(([id,g])=>({id,...g}));
+  const coverFor=aid=>{ const p=photos.filter(x=>aid==='_all'?true:x.albumId===aid).sort((a,b)=>b.ts-a.ts)[0]; return p?p.url:null; };
+  const countFor=aid=>photos.filter(x=>aid==='_all'?true:x.albumId===aid).length;
+  const albums=Object.entries(ALBUMS).map(([id,a])=>({id,...a})).sort((a,b)=>b.ts-a.ts);
+  const cards=[{id:'_all',name:'모든 사진'}].concat(albums);
+  h+='<div class="albgrid">';
+  cards.forEach(a=>{ const cov=coverFor(a.id);
+    h+=`<div class="alb" onclick="openAlbumView('${a.id}')">
+      <div class="alb-cover" style="${cov?`background-image:url(${cov})`:''}">${cov?'':'🖼️'}</div>
+      <div class="alb-nm">${esc(a.name)}</div>
+      <div class="alb-ct">${countFor(a.id)}장</div>
+    </div>`; });
+  h+='</div>';
+  if(!photos.length && !albums.length) h+=`<div class="empty"><span class="em">📸</span>아직 사진이 없어요.<br>＋ 새 앨범을 만들거나 '모든 사진'에서 올려보세요.</div>`;
+  return h;
+}
+function renderAlbumPhotos(aid){
+  const alb = aid==='_all'?{name:'모든 사진'}:(ALBUMS[aid]||{name:'앨범'});
+  let h=`<div class="sec-title" style="margin-top:4px"><h3><span class="backlink" onclick="backAlbums()">‹ 앨범</span> · ${esc(alb.name)}</h3><button class="add" onclick="openGallery()">＋ 사진</button></div>`;
+  let list=Object.entries(GALLERY).map(([id,g])=>({id,...g}));
+  if(aid!=='_all') list=list.filter(g=>g.albumId===aid);
+  list.sort((a,b)=>b.ts-a.ts);
+  if(aid!=='_all' && canDelete(alb.by)) h+=`<div style="text-align:right;margin:-6px 2px 8px"><button class="del-link" style="width:auto;margin:0;font-size:12px" onclick="delAlbum('${aid}')">앨범 삭제</button></div>`;
+  if(!list.length) return h+`<div class="empty"><span class="em">📸</span>이 앨범엔 아직 사진이 없어요.<br>＋ 사진으로 추가해보세요.</div>`;
   h+='<div class="ggrid">';
   list.forEach(g=>{
     const likes=g.likes?Object.keys(g.likes).length:0; const liked=g.likes&&g.likes[MYID];
@@ -637,6 +714,23 @@ function renderGallery(){
   });
   return h+'</div>';
 }
+function openAlbumView(aid){ curAlbum=aid; render(); }
+function backAlbums(){ curAlbum=null; render(); }
+function openAlbum(){
+  openSheet(`<h3>새 앨범</h3><p class="sh-sub">투어·모임별로 사진을 모아보세요.</p>
+    <input id="albName" class="field" placeholder="앨범 이름 (예: 남해 투어 2026)">
+    <button class="btn" onclick="saveAlbum()">만들기</button>`);
+}
+function saveAlbum(){
+  const n=document.getElementById('albName').value.trim(); if(!n){ toast('앨범 이름을 입력해주세요'); return; }
+  const id=ref('albums').push({ name:n, by:MEMBERS[MYID]?.name||'멤버', ts:Date.now() }).key;
+  closeSheet(); toast('앨범이 생겼어요'); curAlbum=id; render();
+}
+function delAlbum(aid){
+  if(!confirm('앨범을 삭제할까요? (안의 사진은 "모든 사진"에 남아요)')) return;
+  ref('albums/'+aid).remove(); curAlbum=null; render();
+}
+function openSpotMap(id){ const s=SPOTS[id]; if(!s||!s.mapImg)return; document.getElementById('lbImg').src=s.mapImg; document.getElementById('lbCap').textContent=(s.title||'')+' · 코스 지도'; document.getElementById('lightbox').classList.add('on'); }
 
 /* ================= actions ================= */
 function rsvp(evId, val){
@@ -688,22 +782,32 @@ function saveEvent(){
   closeSheet(); toast('모임이 만들어졌어요 🏁');
 }
 
+let pendingSpotMap=null;
 function openSpot(){
+  pendingSpotMap=null;
   openSheet(`<h3>코스 · 맛집 공유</h3><p class="sh-sub">좋은 드라이브 코스나 맛집을 추천해요.</p>
     <div class="lbl">종류</div>
     <select id="spCat" class="field"><option>드라이브</option><option>와인딩</option><option>맛집</option><option>카페</option><option>포토스팟</option></select>
     <input id="spTitle" class="field" placeholder="이름 (예: 미시령 옛길)">
     <input id="spArea" class="field" placeholder="지역 (예: 강원 인제)">
-    <input id="spMap" class="field" placeholder="지도 링크 (선택)">
+    <div class="lbl">네이버 지도 / 경로 링크</div>
+    <input id="spMap" class="field" placeholder="네이버 지도·경로 공유 링크 붙여넣기">
+    <div class="lbl">코스 지도 이미지 (선택)</div>
+    <p style="font-size:11px;color:var(--dim);margin:-6px 0 8px;line-height:1.5">네이버 지도에서 경로/위치 화면을 캡처해 올리면 코스 지도로 표시돼요. (드라이브·와인딩 추천)</p>
+    <input class="field" type="file" accept="image/*" onchange="pickSpotMap(event)">
+    <div id="spMapWrap" style="display:none;margin-bottom:12px"><img id="spMapPrev" style="width:100%;border-radius:12px;max-height:200px;object-fit:cover"></div>
     <textarea id="spDesc" class="field" placeholder="한마디 추천평"></textarea>
     <button class="btn" onclick="saveSpot()">공유하기</button>`);
 }
+function pickSpotMap(e){ const f=e.target.files[0]; if(!f)return; resizeImg(f,d=>{ pendingSpotMap=d; document.getElementById('spMapPrev').src=d; document.getElementById('spMapWrap').style.display='block'; }); }
 function saveSpot(){
   const title=document.getElementById('spTitle').value.trim(); if(!title){ toast('이름을 입력해주세요'); return; }
-  ref('spots').push({ cat:document.getElementById('spCat').value, title, area:document.getElementById('spArea').value.trim(),
+  const obj={ cat:document.getElementById('spCat').value, title, area:document.getElementById('spArea').value.trim(),
     mapUrl:document.getElementById('spMap').value.trim(), desc:document.getElementById('spDesc').value.trim(),
-    by:MEMBERS[MYID]?.name||'멤버', ts:Date.now() });
-  closeSheet(); toast('공유됐어요');
+    by:MEMBERS[MYID]?.name||'멤버', ts:Date.now() };
+  if(pendingSpotMap) obj.mapImg=pendingSpotMap;
+  ref('spots').push(obj);
+  pendingSpotMap=null; closeSheet(); toast('공유됐어요');
 }
 
 function openGallery(){
@@ -727,50 +831,60 @@ function pickImg(e){
 }
 function saveGallery(){
   if(!pendingImg){ toast('사진을 선택해주세요'); return; }
-  ref('gallery').push({ url:pendingImg, caption:document.getElementById('gCap').value.trim(), by:MEMBERS[MYID]?.name||'멤버', likes:{}, ts:Date.now() });
+  const albumId=(curAlbum && curAlbum!=='_all')?curAlbum:null;
+  ref('gallery').push({ url:pendingImg, caption:document.getElementById('gCap').value.trim(), albumId, by:MEMBERS[MYID]?.name||'멤버', likes:{}, ts:Date.now() });
   pendingImg=null; closeSheet(); toast('사진이 올라갔어요 📸');
 }
 
 /* member detail / edit */
 function openMember(id){
   const m=MEMBERS[id]; if(!m) return;
-  openSheet(`<div class="hood" style="background:${m.colorHex||'#333'};height:100px;border-radius:14px;position:relative;margin-bottom:14px;display:flex;align-items:flex-end;padding:12px">
-      ${carSVG(m.colorHex)}
-    </div>
-    <h3 style="display:flex;align-items:center;gap:8px">${esc(m.name)}${id===MYID?'<span class="me-tag" style="font-size:11px">ME</span>':''}</h3>
+  const hood = m.photo
+    ? `<div style="height:160px;border-radius:14px;margin-bottom:14px;background-image:url(${m.photo});background-size:cover;background-position:center"></div>`
+    : `<div class="hood" style="background:${m.colorHex||'#333'};height:110px;border-radius:14px;position:relative;margin-bottom:14px;display:flex;align-items:flex-end;padding:12px">${carSVG(m.colorHex)}</div>`;
+  openSheet(`${hood}
+    <h3 style="display:flex;align-items:center;gap:8px">${esc(m.name)}${m.nickname?`<span class="nkk">${esc(m.nickname)}</span>`:''}${id===MYID?'<span class="me-tag" style="font-size:11px">ME</span>':''}</h3>
     <p class="sh-sub">${esc(m.bio||'')}</p>
     <div class="kv"><span class="k">모델</span><span>911 카레라4 GTS 카브리올레</span></div>
     <div class="kv"><span class="k">색상</span><span>${esc(m.colorName||colorOf(m.colorHex)||'—')}</span></div>
-    <div class="kv"><span class="k">연식</span><span>${esc(m.year||'—')}</span></div>
-    <div class="kv"><span class="k">변속기</span><span>${esc(m.trans||'—')}</span></div>
-    <div class="kv"><span class="k">옵션·스펙</span><span style="text-align:right;max-width:60%">${esc(m.spec||'—')}</span></div>
+    <div class="kv"><span class="k">연식</span><span>${esc(m.year?"'"+String(m.year).slice(-2):'—')}</span></div>
+    <div class="kv"><span class="k">지역</span><span>${esc(m.region||'—')}</span></div>
     ${id===MYID?`<button class="btn ghost" style="margin-top:16px" onclick="editMe()">내 카드 수정</button>`:''}`);
 }
+let pendingMemberPhoto=null;
 function editMe(){
   const m=MEMBERS[MYID]||{};
+  pendingMemberPhoto=null;
   closeSheet();
   setTimeout(()=>{
     pfColor=m.colorHex||'#D5001C';
     openSheet(`<h3>내 오너 카드 수정</h3><p class="sh-sub">멤버 도감에 표시되는 정보예요.</p>
-      <div class="lbl">닉네임 *</div><input id="emName" class="field" value="${esc(m.name||'')}">
+      <div class="lbl">차량 사진 (내 911)</div>
+      <input class="field" type="file" accept="image/*" onchange="pickMemberPhoto(event)">
+      <div id="emPhotoWrap" style="${m.photo?'':'display:none;'}margin-bottom:12px"><img id="emPhoto" src="${m.photo||''}" style="width:100%;border-radius:12px;max-height:200px;object-fit:cover"></div>
+      <div class="two"><div><div class="lbl">이름 *</div><input id="emName" class="field" value="${esc(m.name||'')}" placeholder="예: 박희근"></div>
+        <div><div class="lbl">닉네임</div><input id="emNick" class="field" value="${esc(m.nickname||'')}" placeholder="예: 대표"></div></div>
       <div class="lbl">차 색상</div><div id="emSw" class="swatches"></div>
       <input id="emColorName" class="field" value="${esc(m.colorName||'')}" placeholder="색상 이름">
-      <div class="two"><div><div class="lbl">연식</div><input id="emYear" class="field" value="${esc(m.year||'')}" inputmode="numeric"></div>
-        <div><div class="lbl">변속기</div><select id="emTrans" class="field"><option ${m.trans==='PDK'?'selected':''}>PDK</option><option value="수동(MT)" ${m.trans!=='PDK'?'selected':''}>수동(MT)</option></select></div></div>
-      <div class="lbl">옵션 / 스펙</div><input id="emSpec" class="field" value="${esc(m.spec||'')}">
-      <div class="lbl">한줄 소개</div><input id="emBio" class="field" value="${esc(m.bio||'')}">
+      <div class="two"><div><div class="lbl">연식</div><input id="emYear" class="field" value="${esc(m.year||'')}" inputmode="numeric" placeholder="예: 2023"></div>
+        <div><div class="lbl">지역</div><input id="emRegion" class="field" value="${esc(m.region||'')}" placeholder="예: 송파"></div></div>
+      <div class="lbl">한줄 소개</div><input id="emBio" class="field" value="${esc(m.bio||'')}" placeholder="예: 주말 새벽 와인딩 러버 🏁">
       <button class="btn" onclick="saveMe()">저장</button>`);
     const wrap=document.getElementById('emSw');
     const build=()=>{ wrap.innerHTML=''; CAR_COLORS.forEach(([nm,hex])=>{ const b=document.createElement('button'); b.className='sw'+(hex===pfColor?' on':''); b.style.background=hex; b.onclick=()=>{pfColor=hex;document.getElementById('emColorName').value=nm;build();}; wrap.appendChild(b);}); };
     build();
   },260);
 }
+function pickMemberPhoto(e){ const f=e.target.files[0]; if(!f)return; resizeImg(f,d=>{ pendingMemberPhoto=d; const w=document.getElementById('emPhotoWrap'); document.getElementById('emPhoto').src=d; w.style.display='block'; }); }
 function saveMe(){
-  const name=document.getElementById('emName').value.trim(); if(!name){ toast('닉네임을 입력해주세요'); return; }
-  ref('members/'+MYID).update({ name, colorHex:pfColor, colorName:document.getElementById('emColorName').value.trim()||colorOf(pfColor),
-    year:document.getElementById('emYear').value.trim(), trans:document.getElementById('emTrans').value,
-    spec:document.getElementById('emSpec').value.trim(), bio:document.getElementById('emBio').value.trim() });
-  closeSheet(); toast('저장됐어요'); if(curTab==='members')render();
+  const name=document.getElementById('emName').value.trim(); if(!name){ toast('이름을 입력해주세요'); return; }
+  const upd={ name, nickname:document.getElementById('emNick').value.trim(), colorHex:pfColor,
+    colorName:document.getElementById('emColorName').value.trim()||colorOf(pfColor),
+    year:document.getElementById('emYear').value.trim(), region:document.getElementById('emRegion').value.trim(),
+    bio:document.getElementById('emBio').value.trim() };
+  if(pendingMemberPhoto) upd.photo=pendingMemberPhoto;
+  ref('members/'+MYID).update(upd);
+  pendingMemberPhoto=null; closeSheet(); toast('저장됐어요'); if(curTab==='members')render();
 }
 
 /* ================= admin ================= */
