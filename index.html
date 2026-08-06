@@ -494,7 +494,7 @@ function showIdentity(){
   if(!list.length){ grid.innerHTML=`<div style="grid-column:1/-1;text-align:center;color:var(--dim);padding:20px 8px;font-size:13px;line-height:1.6">멤버 명단 불러오는 중… 🏁</div>`; return; }
   grid.innerHTML=list.map(m=>`<button class="id-item" onclick="claimMember('${m.id}')">
     <span class="dot" style="background:${m.colorHex||'#3A3E45'}"></span>
-    <span><span class="nm">${esc(m.name)}</span><span class="bi">${esc(m.bio||'')}</span></span>
+    <span class="nm">${esc(m.name)}</span>
   </button>`).join('');
 }
 function showNewMember(){ show('gateProfile'); buildSwatches(); }
