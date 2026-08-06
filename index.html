@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0B0C0E">
+<title>GILBUT · ROAD MATE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0C0E; --surface:#141518; --surface-2:#191B1F; --surface-3:#212429;
+    --line:#2A2D33; --line-2:#3A3E45;
+    --red:#D5001C; --red-2:#FF2740; --red-deep:#8A0012;
+    --gold:#C7A15A;
+    --text:#F2F3F5; --muted:#9096A0; --dim:#5C616B;
+    --ok:#3ECF8E; --warn:#F5B740;
+    --carbon: repeating-linear-gradient(45deg,rgba(255,255,255,.018) 0 2px,transparent 2px 4px), repeating-linear-gradient(-45deg,rgba(255,255,255,.018) 0 2px,transparent 2px 4px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:480px;margin:0 auto;min-height:100dvh;position:relative;background:
+    radial-gradient(120% 45% at 50% -5%,rgba(213,0,28,.14),transparent 60%),
+    var(--carbon), var(--bg);}
+  button{font-family:inherit;cursor:pointer;color:inherit;}
+  input,textarea,select{font-family:inherit;font-size:15px;}
+  .hidden{display:none!important;}
+  ::selection{background:var(--red);color:#fff;}
+
+  /* ---------- shared ---------- */
+  .eyebrow{font-family:'Poppins';font-size:11px;letter-spacing:.32em;font-weight:700;color:var(--red-2);text-transform:uppercase;}
+  .btn{border:none;border-radius:14px;padding:16px;font-weight:700;font-size:16px;color:#fff;
+    background:linear-gradient(135deg,var(--red-2),var(--red));box-shadow:0 14px 30px -14px rgba(213,0,28,.8);transition:transform .14s ease;width:100%;}
+  .btn:active{transform:translateY(2px) scale(.99);}
+  .btn.ghost{background:var(--surface-2);border:1px solid var(--line);box-shadow:none;color:var(--text);}
+  .btn.sm{padding:10px 14px;font-size:13px;border-radius:11px;width:auto;}
+  .field{width:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:13px;padding:14px;color:var(--text);outline:none;transition:border .15s;margin-bottom:12px;}
+  .field:focus{border-color:var(--red);}
+  textarea.field{resize:vertical;min-height:88px;line-height:1.6;}
+  select.field{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' stroke='%239096A0' stroke-width='1.6' fill='none' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 16px center;padding-right:38px;}
+  .lbl{font-size:12px;color:var(--muted);margin:2px 0 7px;font-weight:500;}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;font-size:12px;font-weight:600;background:var(--surface-3);border:1px solid var(--line);color:var(--muted);}
+  .empty{text-align:center;color:var(--dim);font-size:13px;padding:44px 20px;line-height:1.7;}
+  .empty .em{font-size:34px;display:block;margin-bottom:10px;opacity:.7;}
+
+  /* ---------- gate ---------- */
+  .gate{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:34px 26px;}
+  .gate-logo{display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:8px;}
+  .mark{font-family:'Poppins';font-weight:900;font-size:40px;letter-spacing:.02em;line-height:1;
+    background:linear-gradient(180deg,#fff,#C9CCD1);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+  .mark b{color:var(--red-2);-webkit-text-fill-color:var(--red-2);}
+  .gate .eyebrow{text-align:center;margin-bottom:26px;}
+  .gate-card{background:linear-gradient(180deg,var(--surface),var(--surface-2));border:1px solid var(--line);border-radius:22px;padding:26px 22px;box-shadow:0 30px 60px -30px #000;}
+  .gate h2{font-size:19px;font-weight:900;margin-bottom:6px;}
+  .gate p.sub{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:20px;}
+  .code-in{text-align:center;letter-spacing:.28em;font-family:'Poppins';font-weight:800;font-size:20px;text-transform:uppercase;}
+  .err{color:var(--red-2);font-size:12.5px;margin-top:-4px;margin-bottom:12px;min-height:16px;font-weight:600;}
+  .gate-foot{text-align:center;font-size:11px;color:var(--dim);margin-top:22px;line-height:1.7;}
+  .id-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:4px;}
+  .id-item{display:flex;align-items:center;gap:9px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 11px;cursor:pointer;transition:.14s;text-align:left;width:100%;}
+  .id-item:active{transform:scale(.97);border-color:var(--red);}
+  .id-item .dot{width:20px;height:20px;border-radius:6px;flex-shrink:0;border:1px solid rgba(255,255,255,.15);}
+  .id-item .nm{font-weight:700;font-size:14px;}
+  .id-item .bi{font-size:10.5px;color:var(--muted);margin-top:1px;}
+  .swatches{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:14px;}
+  .sw{width:34px;height:34px;border-radius:9px;border:2px solid transparent;cursor:pointer;position:relative;transition:transform .12s;}
+  .sw:active{transform:scale(.9);}
+  .sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--red);}
+  .sw .nm{position:absolute;inset:0;}
+
+  /* ---------- app shell ---------- */
+  #app{padding-bottom:96px;min-height:100dvh;}
+  .topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;
+    padding:15px 20px;background:rgba(11,12,14,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);}
+  .tb-logo{display:flex;align-items:center;gap:9px;}
+  .tb-logo .m{font-family:'Poppins';font-weight:900;font-size:17px;letter-spacing:.01em;}
+  .tb-logo .m b{color:var(--red-2);}
+  .tb-logo .kr{font-size:10px;color:var(--muted);letter-spacing:.16em;}
+  .icon-btn{width:36px;height:36px;border-radius:11px;border:1px solid var(--line);background:var(--surface-2);
+    display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:16px;}
+  .view{padding:20px;animation:fade .35s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .sec-title{display:flex;align-items:center;justify-content:space-between;margin:26px 2px 13px;}
+  .sec-title:first-child{margin-top:4px;}
+  .sec-title h3{font-size:15px;font-weight:800;letter-spacing:.01em;}
+  .sec-title .add{font-size:12.5px;color:var(--red-2);font-weight:700;background:none;border:none;display:flex;align-items:center;gap:4px;}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;}
+  .card+.card{margin-top:11px;}
+
+  /* home dashboard */
+  .dcard{position:relative;overflow:hidden;background:linear-gradient(135deg,#1A0308,#141518 55%);border:1px solid var(--line-2);border-radius:20px;padding:20px;margin-bottom:4px;}
+  .dcard::after{content:"";position:absolute;right:-30px;top:-30px;width:150px;height:150px;background:radial-gradient(circle,rgba(213,0,28,.35),transparent 70%);}
+  .dcard .lab{font-size:11px;letter-spacing:.2em;color:var(--red-2);font-weight:700;text-transform:uppercase;margin-bottom:8px;}
+  .dcard .evt{font-size:19px;font-weight:900;line-height:1.35;margin-bottom:4px;}
+  .dcard .meta{font-size:13px;color:var(--muted);position:relative;}
+  .dday{position:absolute;right:18px;top:18px;text-align:right;}
+  .dday .n{font-family:'Poppins';font-weight:900;font-size:34px;line-height:.9;color:#fff;}
+  .dday .u{font-size:11px;color:var(--muted);letter-spacing:.1em;}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0 4px;}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 10px;text-align:center;}
+  .stat .n{font-family:'Poppins';font-weight:800;font-size:22px;color:#fff;}
+  .stat .l{font-size:10.5px;color:var(--muted);margin-top:3px;letter-spacing:.03em;}
+
+  /* posts */
+  .post .ph{display:flex;align-items:center;gap:9px;margin-bottom:9px;}
+  .post .body{font-size:14px;line-height:1.7;color:#DDE0E4;white-space:pre-wrap;word-break:break-word;}
+  .post .title{font-weight:800;font-size:15px;margin-bottom:3px;}
+  .pin-tag{font-size:10px;font-weight:700;color:var(--red-2);border:1px solid var(--red-deep);background:rgba(213,0,28,.12);padding:2px 7px;border-radius:6px;letter-spacing:.05em;}
+  .av{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'Poppins';font-weight:800;font-size:13px;color:#fff;}
+  .byline{font-size:12px;color:var(--muted);}
+  .byline b{color:var(--text);font-weight:700;}
+  .row-foot{display:flex;gap:14px;align-items:center;margin-top:11px;font-size:12px;color:var(--dim);}
+  .row-foot button{background:none;border:none;color:var(--dim);font-size:12px;display:flex;align-items:center;gap:4px;}
+  .row-foot button.liked{color:var(--red-2);}
+
+  /* member cards */
+  .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+  .mcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;position:relative;cursor:pointer;transition:transform .14s,border-color .14s;}
+  .mcard:active{transform:scale(.98);}
+  .mcard .hood{height:66px;position:relative;display:flex;align-items:flex-end;padding:10px;}
+  .mcard .hood svg{position:absolute;right:8px;bottom:6px;width:78px;height:auto;opacity:.9;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));}
+  .mcard .who{padding:12px 13px 14px;}
+  .mcard .nk{font-weight:800;font-size:15px;margin-bottom:2px;display:flex;align-items:center;gap:6px;}
+  .mcard .me-tag{font-size:9px;background:var(--red);color:#fff;padding:1px 5px;border-radius:5px;font-weight:700;}
+  .mcard .cc{font-size:11.5px;color:var(--muted);}
+  .mcard .bio{font-size:11.5px;color:var(--dim);margin-top:7px;line-height:1.55;min-height:18px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .mcard .yr{position:absolute;top:9px;left:11px;font-family:'Poppins';font-weight:700;font-size:11px;color:rgba(255,255,255,.85);background:rgba(0,0,0,.35);padding:2px 7px;border-radius:6px;backdrop-filter:blur(3px);}
+
+  /* events */
+  .ev{position:relative;}
+  .ev .date{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+  .ev .dbox{width:46px;text-align:center;background:var(--surface-3);border:1px solid var(--line);border-radius:11px;padding:6px 0;flex-shrink:0;}
+  .ev .dbox .mo{font-size:10px;color:var(--red-2);font-weight:700;}
+  .ev .dbox .dd{font-family:'Poppins';font-weight:800;font-size:19px;line-height:1;}
+  .ev h4{font-size:15.5px;font-weight:800;}
+  .ev .place{font-size:12.5px;color:var(--muted);margin-top:2px;}
+  .ev .desc{font-size:13px;color:#CBCFD4;line-height:1.6;margin:10px 0;white-space:pre-wrap;}
+  .rsvp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;}
+  .rsvp button{border:1px solid var(--line);background:var(--surface-2);border-radius:11px;padding:10px 4px;font-size:12.5px;font-weight:700;color:var(--muted);transition:.14s;}
+  .rsvp button .c{display:block;font-family:'Poppins';font-size:16px;color:var(--text);margin-top:2px;}
+  .rsvp button.on.yes{border-color:var(--ok);background:rgba(62,207,142,.12);color:var(--ok);}
+  .rsvp button.on.maybe{border-color:var(--warn);background:rgba(245,183,64,.12);color:var(--warn);}
+  .rsvp button.on.no{border-color:var(--red-2);background:rgba(213,0,28,.12);color:var(--red-2);}
+  .attendees{display:flex;flex-wrap:wrap;gap:5px;margin-top:11px;}
+  .att-pill{font-size:11px;color:var(--muted);background:var(--surface-3);border:1px solid var(--line);padding:3px 9px;border-radius:99px;}
+
+  /* spots */
+  .spot .st{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+  .spot .cat{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:7px;letter-spacing:.03em;}
+  .spot h4{font-size:15px;font-weight:800;}
+  .spot .area{font-size:12px;color:var(--muted);margin-top:2px;}
+  .spot .desc{font-size:13px;color:#CBCFD4;line-height:1.6;margin:9px 0;white-space:pre-wrap;}
+  .maplink{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--red-2);font-weight:700;text-decoration:none;}
+  .filters{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px;-ms-overflow-style:none;scrollbar-width:none;}
+  .filters::-webkit-scrollbar{display:none;}
+  .filters .fchip{white-space:nowrap;padding:7px 14px;border-radius:99px;font-size:12.5px;font-weight:600;background:var(--surface-2);border:1px solid var(--line);color:var(--muted);}
+  .filters .fchip.on{background:var(--red);border-color:var(--red);color:#fff;}
+
+  /* gallery */
+  .ggrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .gitem{position:relative;aspect-ratio:1;border-radius:13px;overflow:hidden;background:var(--surface-2);border:1px solid var(--line);cursor:pointer;}
+  .gitem img{width:100%;height:100%;object-fit:cover;display:block;}
+  .gitem .cap{position:absolute;left:0;right:0;bottom:0;padding:16px 10px 8px;font-size:11px;color:#fff;
+    background:linear-gradient(transparent,rgba(0,0,0,.75));display:flex;justify-content:space-between;align-items:flex-end;}
+  .gitem .lk{display:flex;align-items:center;gap:3px;}
+
+  /* bottom tabs */
+  .tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:50;
+    display:grid;grid-template-columns:repeat(5,1fr);background:rgba(16,17,20,.92);backdrop-filter:blur(16px);
+    border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom));}
+  .tab{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--dim);font-size:10px;font-weight:600;transition:color .14s;}
+  .tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+  .tab.on{color:var(--red-2);}
+  .tab.on svg{filter:drop-shadow(0 3px 8px rgba(213,0,28,.5));}
+
+  /* modal / sheet */
+  .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(2px);z-index:60;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;}
+  .sheet-bg.on{opacity:1;pointer-events:auto;}
+  .sheet{width:100%;max-width:480px;background:var(--surface);border:1px solid var(--line);border-bottom:none;border-radius:22px 22px 0 0;
+    padding:10px 20px calc(24px + env(safe-area-inset-bottom));max-height:92dvh;overflow-y:auto;transform:translateY(30px);transition:transform .28s;}
+  .sheet-bg.on .sheet{transform:none;}
+  .grab{width:38px;height:4px;border-radius:99px;background:var(--line-2);margin:6px auto 16px;}
+  .sheet h3{font-size:17px;font-weight:900;margin-bottom:4px;}
+  .sheet .sh-sub{font-size:12.5px;color:var(--muted);margin-bottom:18px;line-height:1.6;}
+  .sheet-actions{display:flex;gap:9px;margin-top:6px;}
+  .del-link{background:none;border:none;color:var(--red-2);font-size:12.5px;font-weight:600;margin-top:14px;display:block;width:100%;text-align:center;}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .kv{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px;}
+  .kv:last-child{border-bottom:none;}
+  .kv .k{color:var(--muted);}
+  .toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%) translateY(20px);pointer-events:none;background:var(--surface-3);border:1px solid var(--line-2);
+    color:#fff;padding:12px 20px;border-radius:13px;font-size:13.5px;font-weight:600;z-index:80;opacity:0;transition:.3s;box-shadow:0 16px 40px -12px #000;}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+  .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:.2s;}
+  .lightbox.on{opacity:1;pointer-events:auto;}
+  .lightbox img{max-width:100%;max-height:78vh;border-radius:12px;}
+  .lightbox .cap2{color:#fff;font-size:13px;margin-top:16px;text-align:center;}
+  .lightbox .close2{position:absolute;top:calc(16px + env(safe-area-inset-top));right:18px;font-size:26px;color:#fff;background:none;border:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ GATE: invite code ============ -->
+  <div id="gateCode" class="gate">
+    <div class="gate-logo">
+      <div class="mark">ROAD<b>·</b>MATE</div>
+    </div>
+    <div class="eyebrow">길벗 · PRIVATE CLUB</div>
+    <div class="gate-card">
+      <h2>멤버 전용 입장</h2>
+      <p class="sub">길벗(ROAD MATE) 멤버에게 공유된 <b>초대코드</b>를 입력하세요.</p>
+      <input id="codeInput" class="field code-in" placeholder="INVITE CODE" autocomplete="off" spellcheck="false">
+      <div id="codeErr" class="err"></div>
+      <button class="btn" onclick="submitCode()">입장하기</button>
+    </div>
+    <div class="gate-foot">PORSCHE 911 CARRERA 4 GTS CABRIOLET<br>MEMBERS ONLY · 14 SEATS</div>
+  </div>
+
+  <!-- ============ GATE: identity (pick who you are) ============ -->
+  <div id="gateIdentity" class="gate hidden">
+    <div class="eyebrow" style="text-align:center;margin-bottom:20px;">WHO ARE YOU</div>
+    <div class="gate-card">
+      <h2>본인 이름을 선택하세요</h2>
+      <p class="sub">길벗 멤버 명단이에요. 본인을 선택하면 내 오너 카드로 연결돼요.</p>
+      <div id="idGrid" class="id-grid"></div>
+      <button class="btn ghost" style="margin-top:14px" onclick="showNewMember()">＋ 명단에 없어요 (새 멤버)</button>
+    </div>
+  </div>
+
+  <!-- ============ GATE: profile setup ============ -->
+  <div id="gateProfile" class="gate hidden">
+    <div class="eyebrow" style="text-align:center;margin-bottom:20px;">YOUR OWNER CARD</div>
+    <div class="gate-card">
+      <h2>내 오너 카드 만들기</h2>
+      <p class="sub">멤버 도감에 올라갈 내 정보예요. 나중에 언제든 수정할 수 있어요.</p>
+      <div class="lbl">닉네임 *</div>
+      <input id="pfName" class="field" placeholder="예: 길벗">
+      <div class="lbl">내 차 색상</div>
+      <div id="pfSwatches" class="swatches"></div>
+      <input id="pfColorName" class="field" placeholder="색상 이름 (예: Guards Red)">
+      <div class="two">
+        <div><div class="lbl">연식</div><input id="pfYear" class="field" placeholder="예: 2023" inputmode="numeric"></div>
+        <div><div class="lbl">변속기</div>
+          <select id="pfTrans" class="field"><option value="PDK">PDK</option><option value="MT">수동(MT)</option></select>
+        </div>
+      </div>
+      <div class="lbl">옵션 / 스펙 (자유)</div>
+      <input id="pfSpec" class="field" placeholder="예: 스포츠 크로노 · 카본 인테리어">
+      <div class="lbl">한줄 소개</div>
+      <input id="pfBio" class="field" placeholder="예: 주말 새벽 와인딩 러버 🏁">
+      <button class="btn" onclick="saveProfile()">입장 완료</button>
+    </div>
+  </div>
+
+  <!-- ============ APP ============ -->
+  <div id="app" class="hidden">
+    <div class="topbar">
+      <div class="tb-logo">
+        <div>
+          <div class="m">ROAD<b>·</b>MATE</div>
+          <div class="kr">길벗 · GILBUT</div>
+        </div>
+      </div>
+      <button class="icon-btn" onclick="openAdmin()">⚙</button>
+    </div>
+    <div id="view" class="view"></div>
+  </div>
+
+  <!-- bottom tabs -->
+  <nav id="tabs" class="tabs hidden">
+    <button class="tab on" data-tab="home" onclick="go('home')">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>홈</button>
+    <button class="tab" data-tab="members" onclick="go('members')">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0111 0"/><path d="M16 5.5a3 3 0 010 5.6"/><path d="M18 14.5a5 5 0 013 4.5"/></svg>멤버</button>
+    <button class="tab" data-tab="events" onclick="go('events')">
+      <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>일정</button>
+    <button class="tab" data-tab="spots" onclick="go('spots')">
+      <svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>코스</button>
+    <button class="tab" data-tab="gallery" onclick="go('gallery')">
+      <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17l4.5-4 3.5 3 3-2.5L20 17"/></svg>갤러리</button>
+  </nav>
+
+  <div id="sheetBg" class="sheet-bg" onclick="if(event.target===this)closeSheet()">
+    <div id="sheet" class="sheet"></div>
+  </div>
+  <div id="lightbox" class="lightbox" onclick="if(event.target===this)closeLightbox()">
+    <button class="close2" onclick="closeLightbox()">✕</button>
+    <img id="lbImg" src="" alt="">
+    <div id="lbCap" class="cap2"></div>
+  </div>
+  <div id="toast" class="toast"></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script>
+/* ================= CONFIG ================= */
+// Firebase를 채우면 14명이 실시간으로 데이터를 공유합니다.
+// 비워두면(___) 이 기기에서만 저장되는 데모 모드로 동작합니다.
+const FB_CONFIG = { apiKey:"___", authDomain:"___", databaseURL:"___", projectId:"___" };
+const USE_FB = !!(FB_CONFIG.databaseURL && FB_CONFIG.databaseURL.indexOf("___") === -1);
+let fdb = null;
+if (USE_FB) { try { firebase.initializeApp(FB_CONFIG); fdb = firebase.database(); } catch(e){ console.error('Firebase init 실패', e); } }
+
+/* ============ storage abstraction (FB or localStorage) ============ */
+const LKEY = 'gilbut_db_v1';
+let localTree = {};
+try { localTree = JSON.parse(localStorage.getItem(LKEY) || '{}'); } catch(e){ localTree = {}; }
+const localListeners = [];
+function localGet(path){ let n=localTree; for(const p of path.split('/')){ if(!p) continue; if(n==null) return null; n=n[p]; } return n===undefined?null:n; }
+function localSetPath(path, val){
+  const parts=path.split('/').filter(Boolean); let n=localTree;
+  for(let i=0;i<parts.length-1;i++){ if(typeof n[parts[i]]!=='object'||n[parts[i]]==null) n[parts[i]]={}; n=n[parts[i]]; }
+  if(val===null||val===undefined) delete n[parts[parts.length-1]]; else n[parts[parts.length-1]]=val;
+  persistLocal();
+}
+function persistLocal(){ localStorage.setItem(LKEY, JSON.stringify(localTree)); localListeners.forEach(l=>l.fire()); }
+function ref(path){
+  if(USE_FB) return fdb.ref('gilbut/'+path);
+  return {
+    on(ev, cb){ const fire=()=>cb({ val:()=>localGet(path) }); localListeners.push({path, fire}); fire(); },
+    set(v){ localSetPath(path, v); return Promise.resolve(); },
+    update(obj){ const cur=localGet(path)||{}; localSetPath(path, Object.assign({}, cur, obj)); return Promise.resolve(); },
+    remove(){ localSetPath(path, null); return Promise.resolve(); },
+    push(v){ const id='L'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36); localSetPath(path+'/'+id, v); return {key:id}; },
+    once(){ return Promise.resolve({ val:()=>localGet(path) }); }
+  };
+}
+
+/* ================= state ================= */
+const DEFAULT_CFG = { clubName:'길벗 ROAD MATE', tagline:'PORSCHE 911 CARRERA 4 GTS CABRIOLET', inviteCode:'GILBUT911', adminPin:'1911', seeded:false };
+let CFG = Object.assign({}, DEFAULT_CFG);
+let MEMBERS = {}, EVENTS = {}, SPOTS = {}, GALLERY = {}, POSTS = {};
+let MYID = localStorage.getItem('gilbut_myid') || null;
+let curTab = 'home';
+let spotFilter = 'all';
+
+const CAR_COLORS = [
+  ['Guards Red','#D5001C'],['Carmine Red','#96060F'],['Racing Yellow','#F5C500'],
+  ['GT Silver','#B6BABE'],['Dolomite Silver','#8E9295'],['Carrara White','#EDEEF0'],
+  ['Jet Black','#0A0A0C'],['Agate Grey','#3A3E45'],['Chalk','#C9C5B8'],
+  ['Gentian Blue','#1E3A6E'],['Miami Blue','#00A7C4'],['Shark Blue','#2C6FB0'],
+  ['Aventurine Green','#1E4536'],['Python Green','#6E7B2A'],['Crayon','#9AA0A6'],['Cherry','#7A1224']
+];
+function colorOf(hex){ const f=CAR_COLORS.find(c=>c[1].toLowerCase()===(hex||'').toLowerCase()); return f?f[0]:''; }
+function textOn(hex){ if(!hex) return '#fff'; const c=hex.replace('#',''); const r=parseInt(c.substr(0,2),16),g=parseInt(c.substr(2,2),16),b=parseInt(c.substr(4,2),16); return (r*299+g*587+b*114)/1000>150?'#111':'#fff'; }
+function hue(str){ let h=0; for(let i=0;i<(str||'').length;i++) h=(h*31+str.charCodeAt(i))%360; return h; }
+function avatarBg(name){ const h=hue(name); return `linear-gradient(135deg,hsl(${h} 55% 42%),hsl(${(h+40)%360} 60% 34%))`; }
+function initials(n){ n=(n||'').trim(); return n? n.slice(0,2):'?'; }
+function esc(s){ return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* car silhouette (cabriolet) */
+function carSVG(hex){
+  const c = hex||'#D5001C', t = textOn(c);
+  return `<svg viewBox="0 0 120 46" xmlns="http://www.w3.org/2000/svg">
+    <path d="M6 34c0-2 1-3 4-3h4c1-6 6-9 12-9h30c8 0 13 2 20 7l14 2c8 1 14 2 18 5 2 1 3 2 3 4v1c0 2-1 3-3 3h-8" fill="${c}"/>
+    <path d="M28 22c-5 0-9 3-10 9h44c-4-5-9-9-16-9H28z" fill="rgba(255,255,255,.18)"/>
+    <path d="M6 34h104" stroke="rgba(0,0,0,.35)" stroke-width="2" fill="none"/>
+    <circle cx="34" cy="35" r="8" fill="#111"/><circle cx="34" cy="35" r="3.4" fill="${t==='#111'?'#555':'#999'}"/>
+    <circle cx="92" cy="35" r="8" fill="#111"/><circle cx="92" cy="35" r="3.4" fill="${t==='#111'?'#555':'#999'}"/>
+  </svg>`;
+}
+
+/* ================= boot ================= */
+function boot(){
+  ref('config').on('value', s=>{
+    const v = s.val();
+    if(v) { CFG = Object.assign({}, DEFAULT_CFG, v); }
+    else if(!USE_FB || v===null){ /* handled by seed */ }
+    afterConfig(v);
+  });
+  ref('members').on('value', s=>{ MEMBERS = s.val()||{}; if(curTab==='members')render(); refreshHomeIfNeeded(); });
+  ref('events').on('value',  s=>{ EVENTS  = s.val()||{}; if(curTab==='events'||curTab==='home')render(); });
+  ref('spots').on('value',   s=>{ SPOTS   = s.val()||{}; if(curTab==='spots')render(); });
+  ref('gallery').on('value', s=>{ GALLERY = s.val()||{}; if(curTab==='gallery'||curTab==='home')render(); });
+  ref('posts').on('value',   s=>{ POSTS   = s.val()||{}; if(curTab==='home')render(); });
+}
+let seededOnce=false;
+let appReady=false;
+function afterConfig(v){
+  if(!v && !seededOnce){ seededOnce=true; seed(); return; }
+  if(appReady){ if(curTab)render(); return; } // config changed mid-session: don't reset the view
+  routeGate();
+}
+function refreshHomeIfNeeded(){ if(curTab==='home')render(); }
+
+// 카톡 멤버 명단 기반 초기 로스터 (출생연도·지역·닉네임은 소개글, 색상은 명단에 있는 경우만 지정)
+const ROSTER = [
+  {name:'박희근', bio:'대표 · FSR'},
+  {name:'최영표', bio:"'80"},
+  {name:'양귀종', bio:"'87 · 목동 · 뚜둔", colorHex:'#B6BABE', colorName:'GT Silver'},
+  {name:'곽민석', bio:"'90 · 영국"},
+  {name:'김윤태', bio:"'89 · 송파"},
+  {name:'박규호', bio:"'88 · 박강산"},
+  {name:'박충신', bio:"'88 · 신도림 · 엮은이"},
+  {name:'손동주', bio:"'92 · 남양주 · 마토다"},
+  {name:'양성원', bio:"'93 · 구찌바이브"},
+  {name:'연규성', bio:"'93 · SSG"},
+  {name:'이다운', bio:"'91 · 야당", colorHex:'#8E9295', colorName:'아이스 그레이'},
+  {name:'이상혁', bio:"'84 · 부천 · 구구이이"},
+  {name:'이진홍', bio:"'88 · 마구타"},
+  {name:'최봉호', bio:"'79 · 개포"}
+];
+function seed(){
+  ref('config').set(Object.assign({}, DEFAULT_CFG, {seeded:true}));
+  const now = Date.now();
+  ROSTER.forEach((m,i)=> ref('members').push(Object.assign({ colorHex:'#3A3E45', colorName:'', trans:'PDK', year:'', spec:'', ts:now+i }, m)) );
+  const d = new Date(now + 7*864e5);
+  ref('events').push({
+    title:'남해안 오픈톱 와인딩 투어', date:d.toISOString().slice(0,10), time:'08:00',
+    place:'남해대교 휴게소 집결', mapUrl:'', desc:'지붕 열고 남해안 해안도로 한 바퀴. 점심은 현지 맛집에서 🍽️\n초보 환영, 편하게 오세요.',
+    by:'박희근', rsvp:{}, ts:now
+  });
+  ref('posts').push({ pinned:true, title:'🏁 길벗 ROAD MATE 오픈!', body:'여기서 모임 일정 잡고, 드라이브 코스랑 맛집 공유하고, 사진 남겨요.\n입장하면 본인 이름을 골라주세요. 내 카드에서 차 색상·연식·옵션을 채우면 도감이 완성돼요!', by:'박희근', ts:now });
+  ref('spots').push({ cat:'와인딩', title:'미시령 옛길', area:'강원 인제~고성', mapUrl:'', desc:'구불구불 정통 와인딩. 이른 아침이 베스트.', by:'박희근', ts:now });
+  ref('spots').push({ cat:'드라이브', title:'남해 물미해안도로', area:'경남 남해', mapUrl:'', desc:'오픈톱으로 달리기 최고인 해안 절경 코스.', by:'박희근', ts:now-1 });
+  ref('spots').push({ cat:'맛집', title:'가평 잣두부 맛집', area:'경기 가평', mapUrl:'', desc:'드라이브 마무리 점심으로 딱. 주차 넓음.', by:'박희근', ts:now-2 });
+}
+
+/* ================= gate ================= */
+function routeGate(){
+  const passed = localStorage.getItem('gilbut_gate')==='1';
+  if(!passed){ show('gateCode'); document.getElementById('codeInput').focus(); return; }
+  if(!MYID || !MEMBERS[MYID]){ showIdentity(); return; }
+  enterApp();
+}
+function show(id){
+  ['gateCode','gateIdentity','gateProfile','app'].forEach(x=>document.getElementById(x).classList.add('hidden'));
+  document.getElementById('tabs').classList.add('hidden');
+  document.getElementById(id).classList.remove('hidden');
+}
+function showIdentity(){
+  show('gateIdentity');
+  const grid=document.getElementById('idGrid');
+  const list=Object.entries(MEMBERS).map(([id,m])=>({id,...m})).sort((a,b)=>(a.ts||0)-(b.ts||0));
+  if(!list.length){ showNewMember(); return; }
+  grid.innerHTML=list.map(m=>`<button class="id-item" onclick="claimMember('${m.id}')">
+    <span class="dot" style="background:${m.colorHex||'#3A3E45'}"></span>
+    <span><span class="nm">${esc(m.name)}</span><span class="bi">${esc(m.bio||'')}</span></span>
+  </button>`).join('');
+}
+function showNewMember(){ show('gateProfile'); buildSwatches(); }
+function claimMember(id){
+  MYID=id; localStorage.setItem('gilbut_myid',id);
+  toast('환영합니다, '+(MEMBERS[id]?.name||'')+'님 🏁'); enterApp();
+}
+function submitCode(){
+  const v = document.getElementById('codeInput').value.trim().toUpperCase();
+  const err = document.getElementById('codeErr');
+  if(!v){ err.textContent='코드를 입력해주세요.'; return; }
+  if(v === (CFG.inviteCode||'').toUpperCase()){
+    localStorage.setItem('gilbut_gate','1'); err.textContent=''; routeGate();
+  } else { err.textContent='초대코드가 올바르지 않아요.'; }
+}
+document.getElementById('codeInput').addEventListener('keydown',e=>{ if(e.key==='Enter')submitCode(); });
+
+let pfColor='#D5001C';
+function buildSwatches(){
+  const wrap=document.getElementById('pfSwatches'); wrap.innerHTML='';
+  CAR_COLORS.forEach(([nm,hex])=>{
+    const b=document.createElement('button'); b.className='sw'+(hex===pfColor?' on':''); b.style.background=hex; b.title=nm;
+    b.onclick=()=>{ pfColor=hex; document.getElementById('pfColorName').value=nm; buildSwatches(); };
+    wrap.appendChild(b);
+  });
+}
+function saveProfile(){
+  const name=document.getElementById('pfName').value.trim();
+  if(!name){ toast('닉네임을 입력해주세요'); return; }
+  const m={ name, colorHex:pfColor, colorName:document.getElementById('pfColorName').value.trim()||colorOf(pfColor),
+    year:document.getElementById('pfYear').value.trim(), trans:document.getElementById('pfTrans').value,
+    spec:document.getElementById('pfSpec').value.trim(), bio:document.getElementById('pfBio').value.trim(), ts:Date.now() };
+  if(MYID && MEMBERS[MYID]){ ref('members/'+MYID).update(m); }
+  else { const id=ref('members').push(m).key; MYID=id; localStorage.setItem('gilbut_myid',id); }
+  toast('환영합니다, '+name+'님 🏁'); enterApp();
+}
+
+function enterApp(){ appReady=true; show('app'); document.getElementById('tabs').classList.remove('hidden'); go('home'); }
+
+/* ================= navigation ================= */
+function go(tab){
+  curTab=tab;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on', t.dataset.tab===tab));
+  document.getElementById('app').scrollTop=0; window.scrollTo(0,0);
+  render();
+}
+
+/* ================= render ================= */
+function render(){
+  const v=document.getElementById('view');
+  if(curTab==='home') v.innerHTML=renderHome();
+  else if(curTab==='members') v.innerHTML=renderMembers();
+  else if(curTab==='events') v.innerHTML=renderEvents();
+  else if(curTab==='spots') v.innerHTML=renderSpots();
+  else if(curTab==='gallery') v.innerHTML=renderGallery();
+}
+
+function nextEvent(){
+  const today=new Date().toISOString().slice(0,10);
+  const list=Object.entries(EVENTS).map(([id,e])=>({id,...e})).filter(e=>e.date>=today).sort((a,b)=>a.date.localeCompare(b.date));
+  return list[0]||null;
+}
+function ddays(date){ const d=(new Date(date+'T00:00:00')-new Date(new Date().toISOString().slice(0,10)+'T00:00:00'))/864e5; return Math.round(d); }
+function fmtDate(date){ const d=new Date(date+'T00:00:00'); const w=['일','월','화','수','목','금','토'][d.getDay()]; return `${d.getMonth()+1}월 ${d.getDate()}일 (${w})`; }
+
+function renderHome(){
+  const me=MEMBERS[MYID]||{};
+  const ne=nextEvent();
+  let h='';
+  // dashboard next event
+  if(ne){
+    const dd=ddays(ne.date);
+    const ddTxt = dd===0?'D-DAY':(dd>0?'D-'+dd:'지남');
+    h+=`<div class="dcard" onclick="go('events')">
+      <div class="lab">NEXT DRIVE</div>
+      <div class="dday"><div class="n">${dd===0?'D':dd}</div><div class="u">${dd===0?'DAY':'DAYS'}</div></div>
+      <div class="evt">${esc(ne.title)}</div>
+      <div class="meta">${fmtDate(ne.date)} ${ne.time||''} · ${esc(ne.place||'')}</div>
+    </div>`;
+  } else {
+    h+=`<div class="dcard"><div class="lab">NEXT DRIVE</div><div class="evt">예정된 모임이 없어요</div><div class="meta">일정 탭에서 새 모임을 만들어보세요</div></div>`;
+  }
+  // stats
+  h+=`<div class="stats">
+    <div class="stat"><div class="n">${Object.keys(MEMBERS).length}</div><div class="l">멤버</div></div>
+    <div class="stat"><div class="n">${Object.keys(EVENTS).length}</div><div class="l">모임</div></div>
+    <div class="stat"><div class="n">${Object.keys(SPOTS).length}</div><div class="l">코스·맛집</div></div>
+  </div>`;
+  // board
+  h+=`<div class="sec-title"><h3>소식 · 게시판</h3><button class="add" onclick="openPost()">＋ 글쓰기</button></div>`;
+  const posts=Object.entries(POSTS).map(([id,p])=>({id,...p})).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||b.ts-a.ts);
+  if(!posts.length){ h+=`<div class="empty"><span class="em">📝</span>아직 글이 없어요.<br>첫 소식을 남겨보세요.</div>`; }
+  posts.forEach(p=>{
+    h+=`<div class="card post">
+      <div class="ph">
+        <div class="av" style="background:${avatarBg(p.by)}">${esc(initials(p.by))}</div>
+        <div style="flex:1"><div class="byline"><b>${esc(p.by)}</b></div><div class="byline" style="font-size:11px">${timeAgo(p.ts)}</div></div>
+        ${p.pinned?'<span class="pin-tag">공지</span>':''}
+      </div>
+      ${p.title?`<div class="title">${esc(p.title)}</div>`:''}
+      <div class="body">${esc(p.body)}</div>
+      ${canDelete(p.by)?`<button class="del-link" onclick="del('posts','${p.id}')">삭제</button>`:''}
+    </div>`;
+  });
+  return h;
+}
+
+function renderMembers(){
+  let h=`<div class="sec-title" style="margin-top:4px"><h3>멤버 도감 · ${Object.keys(MEMBERS).length}/14</h3><button class="add" onclick="editMe()">내 카드 수정</button></div>`;
+  const list=Object.entries(MEMBERS).map(([id,m])=>({id,...m})).sort((a,b)=>(a.ts||0)-(b.ts||0));
+  if(!list.length) return h+`<div class="empty"><span class="em">🏎️</span>아직 등록된 멤버가 없어요.</div>`;
+  h+='<div class="mgrid">';
+  list.forEach(m=>{
+    const t=textOn(m.colorHex);
+    h+=`<div class="mcard" onclick="openMember('${m.id}')">
+      <div class="hood" style="background:${m.colorHex||'#333'}">
+        ${m.year?`<div class="yr">'${esc(String(m.year)).slice(-2)}</div>`:''}
+        ${carSVG(m.colorHex)}
+      </div>
+      <div class="who">
+        <div class="nk">${esc(m.name)}${m.id===MYID?'<span class="me-tag">ME</span>':''}</div>
+        <div class="cc">${esc(m.colorName||colorOf(m.colorHex)||'—')} · ${esc(m.trans||'PDK')}</div>
+        <div class="bio">${esc(m.bio||'')}</div>
+      </div>
+    </div>`;
+  });
+  return h+'</div>';
+}
+
+function renderEvents(){
+  let h=`<div class="sec-title" style="margin-top:4px"><h3>모임 일정</h3><button class="add" onclick="openEvent()">＋ 새 모임</button></div>`;
+  const today=new Date().toISOString().slice(0,10);
+  const list=Object.entries(EVENTS).map(([id,e])=>({id,...e})).sort((a,b)=>a.date.localeCompare(b.date));
+  if(!list.length) return h+`<div class="empty"><span class="em">📅</span>예정된 모임이 없어요.<br>첫 드라이브를 계획해보세요.</div>`;
+  list.forEach(e=>{
+    const rsvp=e.rsvp||{}; const my=rsvp[MYID]||'';
+    const cnt={yes:0,maybe:0,no:0}; Object.values(rsvp).forEach(v=>cnt[v]!==undefined&&cnt[v]++);
+    const yesNames=Object.keys(rsvp).filter(k=>rsvp[k]==='yes').map(k=>MEMBERS[k]?.name).filter(Boolean);
+    const d=new Date(e.date+'T00:00:00'); const past=e.date<today;
+    h+=`<div class="card ev" style="${past?'opacity:.6':''}">
+      <div class="date">
+        <div class="dbox"><div class="mo">${d.getMonth()+1}월</div><div class="dd">${d.getDate()}</div></div>
+        <div style="flex:1"><h4>${esc(e.title)}</h4><div class="place">${fmtDate(e.date)} ${e.time||''} · ${esc(e.place||'')}</div></div>
+      </div>
+      ${e.desc?`<div class="desc">${esc(e.desc)}</div>`:''}
+      ${e.mapUrl?`<a class="maplink" href="${esc(e.mapUrl)}" target="_blank" rel="noopener">📍 집결지 지도 열기</a>`:''}
+      <div class="rsvp">
+        <button class="${my==='yes'?'on yes':''}" onclick="rsvp('${e.id}','yes')">참석<span class="c">${cnt.yes}</span></button>
+        <button class="${my==='maybe'?'on maybe':''}" onclick="rsvp('${e.id}','maybe')">미정<span class="c">${cnt.maybe}</span></button>
+        <button class="${my==='no'?'on no':''}" onclick="rsvp('${e.id}','no')">불참<span class="c">${cnt.no}</span></button>
+      </div>
+      ${yesNames.length?`<div class="attendees">${yesNames.map(n=>`<span class="att-pill">🏁 ${esc(n)}</span>`).join('')}</div>`:''}
+      ${canDelete(e.by)?`<button class="del-link" onclick="del('events','${e.id}')">모임 삭제</button>`:''}
+    </div>`;
+  });
+  return h;
+}
+
+const SPOT_CATS=[['all','전체'],['드라이브','드라이브'],['와인딩','와인딩'],['맛집','맛집'],['카페','카페'],['포토스팟','포토스팟']];
+const SPOT_STYLE={'드라이브':['#1E3A6E','#7Fb0ff'],'와인딩':['#8A0012','#ff8a9a'],'맛집':['#7a4a00','#ffcf7a'],'카페':['#3a2a10','#e0c090'],'포토스팟':['#1E4536','#8ee0b8']};
+function renderSpots(){
+  let h=`<div class="sec-title" style="margin-top:4px"><h3>코스 · 맛집</h3><button class="add" onclick="openSpot()">＋ 공유하기</button></div>`;
+  h+=`<div class="filters">`+SPOT_CATS.map(([k,l])=>`<button class="fchip ${spotFilter===k?'on':''}" onclick="setSpotFilter('${k}')">${l}</button>`).join('')+`</div>`;
+  let list=Object.entries(SPOTS).map(([id,s])=>({id,...s})).sort((a,b)=>b.ts-a.ts);
+  if(spotFilter!=='all') list=list.filter(s=>s.cat===spotFilter);
+  if(!list.length) return h+`<div class="empty"><span class="em">🛣️</span>공유된 장소가 없어요.<br>좋은 코스나 맛집을 추천해주세요.</div>`;
+  list.forEach(s=>{
+    const st=SPOT_STYLE[s.cat]||['#333','#ccc'];
+    h+=`<div class="card spot">
+      <div class="st"><span class="cat" style="background:${st[0]}22;color:${st[1]};border:1px solid ${st[0]}">${esc(s.cat)}</span>
+        <div style="flex:1"><h4>${esc(s.title)}</h4><div class="area">${esc(s.area||'')}</div></div></div>
+      ${s.desc?`<div class="desc">${esc(s.desc)}</div>`:''}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+        ${s.mapUrl?`<a class="maplink" href="${esc(s.mapUrl)}" target="_blank" rel="noopener">📍 지도 열기</a>`:'<span class="byline">by '+esc(s.by||'')+'</span>'}
+        ${canDelete(s.by)?`<button class="del-link" style="width:auto;margin:0;font-size:12px" onclick="del('spots','${s.id}')">삭제</button>`:''}
+      </div>
+    </div>`;
+  });
+  return h;
+}
+function setSpotFilter(k){ spotFilter=k; render(); }
+
+function renderGallery(){
+  let h=`<div class="sec-title" style="margin-top:4px"><h3>갤러리</h3><button class="add" onclick="openGallery()">＋ 사진 올리기</button></div>`;
+  const list=Object.entries(GALLERY).map(([id,g])=>({id,...g})).sort((a,b)=>b.ts-a.ts);
+  if(!list.length) return h+`<div class="empty"><span class="em">📸</span>아직 사진이 없어요.<br>투어의 순간을 남겨보세요.</div>`;
+  h+='<div class="ggrid">';
+  list.forEach(g=>{
+    const likes=g.likes?Object.keys(g.likes).length:0; const liked=g.likes&&g.likes[MYID];
+    h+=`<div class="gitem" onclick="openLightbox('${g.id}')">
+      <img src="${g.url}" alt="" loading="lazy">
+      <div class="cap"><span>${esc(g.caption||'')}</span><span class="lk" style="color:${liked?'#ff5a72':'#fff'}">♥ ${likes}</span></div>
+    </div>`;
+  });
+  return h+'</div>';
+}
+
+/* ================= actions ================= */
+function rsvp(evId, val){
+  if(!MYID) return;
+  const cur=(EVENTS[evId]&&EVENTS[evId].rsvp&&EVENTS[evId].rsvp[MYID])||'';
+  ref(`events/${evId}/rsvp/${MYID}`).set(cur===val?null:val);
+}
+function toggleLike(id){
+  const liked = GALLERY[id]&&GALLERY[id].likes&&GALLERY[id].likes[MYID];
+  ref(`gallery/${id}/likes/${MYID}`).set(liked?null:true);
+}
+function canDelete(by){ const me=MEMBERS[MYID]; return me && (me.name===by || isAdmin); }
+function del(coll, id){ if(confirm('삭제할까요?')) ref(coll+'/'+id).remove(); }
+
+/* ================= sheets ================= */
+const sheetBg=document.getElementById('sheetBg'), sheetEl=document.getElementById('sheet');
+function openSheet(html){ sheetEl.innerHTML='<div class="grab"></div>'+html; sheetBg.classList.add('on'); }
+function closeSheet(){ sheetBg.classList.remove('on'); }
+
+function openPost(){
+  openSheet(`<h3>새 글</h3><p class="sh-sub">공지 또는 자유글을 남겨요.</p>
+    <input id="poTitle" class="field" placeholder="제목 (선택)">
+    <textarea id="poBody" class="field" placeholder="내용을 입력하세요"></textarea>
+    ${isAdmin?`<label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:14px"><input type="checkbox" id="poPin"> 공지로 상단 고정</label>`:''}
+    <button class="btn" onclick="savePost()">등록</button>`);
+}
+function savePost(){
+  const body=document.getElementById('poBody').value.trim(); if(!body){ toast('내용을 입력해주세요'); return; }
+  ref('posts').push({ title:document.getElementById('poTitle').value.trim(), body, pinned:!!(document.getElementById('poPin')&&document.getElementById('poPin').checked), by:MEMBERS[MYID]?.name||'멤버', ts:Date.now() });
+  closeSheet(); toast('등록됐어요');
+}
+
+function openEvent(){
+  const today=new Date().toISOString().slice(0,10);
+  openSheet(`<h3>새 모임</h3><p class="sh-sub">드라이브·모임 일정을 만들어요.</p>
+    <input id="evTitle" class="field" placeholder="모임 이름 (예: 남해 와인딩 투어)">
+    <div class="two"><div><div class="lbl">날짜</div><input id="evDate" class="field" type="date" value="${today}"></div>
+      <div><div class="lbl">시간</div><input id="evTime" class="field" type="time" value="08:00"></div></div>
+    <input id="evPlace" class="field" placeholder="집결 장소">
+    <input id="evMap" class="field" placeholder="지도 링크 (선택, 구글/네이버맵 URL)">
+    <textarea id="evDesc" class="field" placeholder="상세 내용 (선택)"></textarea>
+    <button class="btn" onclick="saveEvent()">모임 만들기</button>`);
+}
+function saveEvent(){
+  const title=document.getElementById('evTitle').value.trim(); if(!title){ toast('모임 이름을 입력해주세요'); return; }
+  ref('events').push({ title, date:document.getElementById('evDate').value, time:document.getElementById('evTime').value,
+    place:document.getElementById('evPlace').value.trim(), mapUrl:document.getElementById('evMap').value.trim(),
+    desc:document.getElementById('evDesc').value.trim(), by:MEMBERS[MYID]?.name||'멤버', rsvp:{}, ts:Date.now() });
+  closeSheet(); toast('모임이 만들어졌어요 🏁');
+}
+
+function openSpot(){
+  openSheet(`<h3>코스 · 맛집 공유</h3><p class="sh-sub">좋은 드라이브 코스나 맛집을 추천해요.</p>
+    <div class="lbl">종류</div>
+    <select id="spCat" class="field"><option>드라이브</option><option>와인딩</option><option>맛집</option><option>카페</option><option>포토스팟</option></select>
+    <input id="spTitle" class="field" placeholder="이름 (예: 미시령 옛길)">
+    <input id="spArea" class="field" placeholder="지역 (예: 강원 인제)">
+    <input id="spMap" class="field" placeholder="지도 링크 (선택)">
+    <textarea id="spDesc" class="field" placeholder="한마디 추천평"></textarea>
+    <button class="btn" onclick="saveSpot()">공유하기</button>`);
+}
+function saveSpot(){
+  const title=document.getElementById('spTitle').value.trim(); if(!title){ toast('이름을 입력해주세요'); return; }
+  ref('spots').push({ cat:document.getElementById('spCat').value, title, area:document.getElementById('spArea').value.trim(),
+    mapUrl:document.getElementById('spMap').value.trim(), desc:document.getElementById('spDesc').value.trim(),
+    by:MEMBERS[MYID]?.name||'멤버', ts:Date.now() });
+  closeSheet(); toast('공유됐어요');
+}
+
+function openGallery(){
+  openSheet(`<h3>사진 올리기</h3><p class="sh-sub">기기에서 사진을 선택하면 자동으로 최적화돼요.</p>
+    <input id="gFile" class="field" type="file" accept="image/*" onchange="pickImg(event)">
+    <div id="gPreviewWrap" style="display:none;margin-bottom:12px"><img id="gPreview" style="width:100%;border-radius:12px;max-height:240px;object-fit:cover"></div>
+    <input id="gCap" class="field" placeholder="한줄 캡션 (선택)">
+    <button class="btn" onclick="saveGallery()">올리기</button>`);
+}
+let pendingImg=null;
+function pickImg(e){
+  const file=e.target.files[0]; if(!file) return;
+  const rd=new FileReader();
+  rd.onload=ev=>{ const img=new Image(); img.onload=()=>{
+    const max=1200; let{width:w,height:h}=img; if(w>max||h>max){ const r=Math.min(max/w,max/h); w=Math.round(w*r); h=Math.round(h*r); }
+    const cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.getContext('2d').drawImage(img,0,0,w,h);
+    pendingImg=cv.toDataURL('image/jpeg',0.72);
+    document.getElementById('gPreview').src=pendingImg; document.getElementById('gPreviewWrap').style.display='block';
+  }; img.src=ev.target.result; };
+  rd.readAsDataURL(file);
+}
+function saveGallery(){
+  if(!pendingImg){ toast('사진을 선택해주세요'); return; }
+  ref('gallery').push({ url:pendingImg, caption:document.getElementById('gCap').value.trim(), by:MEMBERS[MYID]?.name||'멤버', likes:{}, ts:Date.now() });
+  pendingImg=null; closeSheet(); toast('사진이 올라갔어요 📸');
+}
+
+/* member detail / edit */
+function openMember(id){
+  const m=MEMBERS[id]; if(!m) return;
+  openSheet(`<div class="hood" style="background:${m.colorHex||'#333'};height:100px;border-radius:14px;position:relative;margin-bottom:14px;display:flex;align-items:flex-end;padding:12px">
+      ${carSVG(m.colorHex)}
+    </div>
+    <h3 style="display:flex;align-items:center;gap:8px">${esc(m.name)}${id===MYID?'<span class="me-tag" style="font-size:11px">ME</span>':''}</h3>
+    <p class="sh-sub">${esc(m.bio||'')}</p>
+    <div class="kv"><span class="k">모델</span><span>911 카레라4 GTS 카브리올레</span></div>
+    <div class="kv"><span class="k">색상</span><span>${esc(m.colorName||colorOf(m.colorHex)||'—')}</span></div>
+    <div class="kv"><span class="k">연식</span><span>${esc(m.year||'—')}</span></div>
+    <div class="kv"><span class="k">변속기</span><span>${esc(m.trans||'—')}</span></div>
+    <div class="kv"><span class="k">옵션·스펙</span><span style="text-align:right;max-width:60%">${esc(m.spec||'—')}</span></div>
+    ${id===MYID?`<button class="btn ghost" style="margin-top:16px" onclick="editMe()">내 카드 수정</button>`:''}`);
+}
+function editMe(){
+  const m=MEMBERS[MYID]||{};
+  closeSheet();
+  setTimeout(()=>{
+    pfColor=m.colorHex||'#D5001C';
+    openSheet(`<h3>내 오너 카드 수정</h3><p class="sh-sub">멤버 도감에 표시되는 정보예요.</p>
+      <div class="lbl">닉네임 *</div><input id="emName" class="field" value="${esc(m.name||'')}">
+      <div class="lbl">차 색상</div><div id="emSw" class="swatches"></div>
+      <input id="emColorName" class="field" value="${esc(m.colorName||'')}" placeholder="색상 이름">
+      <div class="two"><div><div class="lbl">연식</div><input id="emYear" class="field" value="${esc(m.year||'')}" inputmode="numeric"></div>
+        <div><div class="lbl">변속기</div><select id="emTrans" class="field"><option ${m.trans==='PDK'?'selected':''}>PDK</option><option value="수동(MT)" ${m.trans!=='PDK'?'selected':''}>수동(MT)</option></select></div></div>
+      <div class="lbl">옵션 / 스펙</div><input id="emSpec" class="field" value="${esc(m.spec||'')}">
+      <div class="lbl">한줄 소개</div><input id="emBio" class="field" value="${esc(m.bio||'')}">
+      <button class="btn" onclick="saveMe()">저장</button>`);
+    const wrap=document.getElementById('emSw');
+    const build=()=>{ wrap.innerHTML=''; CAR_COLORS.forEach(([nm,hex])=>{ const b=document.createElement('button'); b.className='sw'+(hex===pfColor?' on':''); b.style.background=hex; b.onclick=()=>{pfColor=hex;document.getElementById('emColorName').value=nm;build();}; wrap.appendChild(b);}); };
+    build();
+  },260);
+}
+function saveMe(){
+  const name=document.getElementById('emName').value.trim(); if(!name){ toast('닉네임을 입력해주세요'); return; }
+  ref('members/'+MYID).update({ name, colorHex:pfColor, colorName:document.getElementById('emColorName').value.trim()||colorOf(pfColor),
+    year:document.getElementById('emYear').value.trim(), trans:document.getElementById('emTrans').value,
+    spec:document.getElementById('emSpec').value.trim(), bio:document.getElementById('emBio').value.trim() });
+  closeSheet(); toast('저장됐어요'); if(curTab==='members')render();
+}
+
+/* ================= admin ================= */
+let isAdmin=false;
+function openAdmin(){
+  if(!isAdmin){
+    openSheet(`<h3>관리자</h3><p class="sh-sub">관리자 PIN을 입력하세요.</p>
+      <input id="adPin" class="field code-in" type="password" inputmode="numeric" placeholder="••••">
+      <button class="btn" onclick="checkAdmin()">확인</button>
+      <button class="del-link" onclick="closeSheet()">닫기</button>`);
+    return;
+  }
+  adminPanel();
+}
+function checkAdmin(){
+  if(document.getElementById('adPin').value===String(CFG.adminPin)){ isAdmin=true; toast('관리자 모드'); adminPanel(); }
+  else toast('PIN이 올바르지 않아요');
+}
+function adminPanel(){
+  openSheet(`<h3>관리자 설정</h3><p class="sh-sub">클럽 기본 정보와 데이터를 관리해요.</p>
+    <div class="lbl">클럽 이름</div><input id="cfName" class="field" value="${esc(CFG.clubName)}">
+    <div class="lbl">초대코드</div><input id="cfCode" class="field" value="${esc(CFG.inviteCode)}" style="text-transform:uppercase">
+    <div class="lbl">관리자 PIN</div><input id="cfPin" class="field" value="${esc(String(CFG.adminPin))}">
+    <button class="btn" onclick="saveCfg()">저장</button>
+    <div style="height:14px"></div>
+    <button class="btn ghost" onclick="shareInvite()">📤 초대코드 공유하기</button>
+    <button class="del-link" onclick="leaveClub()">이 기기에서 로그아웃</button>`);
+}
+function saveCfg(){
+  ref('config').update({ clubName:document.getElementById('cfName').value.trim(),
+    inviteCode:document.getElementById('cfCode').value.trim().toUpperCase(), adminPin:document.getElementById('cfPin').value.trim() });
+  closeSheet(); toast('저장됐어요');
+}
+function shareInvite(){
+  const txt=`[길벗 ROAD MATE] 커뮤니티 초대 🏁\n주소: ${location.href}\n초대코드: ${CFG.inviteCode}`;
+  if(navigator.share){ navigator.share({title:'길벗 ROAD MATE', text:txt}).catch(()=>{}); }
+  else { navigator.clipboard?.writeText(txt); toast('초대 문구가 복사됐어요'); }
+}
+function leaveClub(){
+  if(!confirm('이 기기에서 로그아웃할까요? (데이터는 삭제되지 않아요)')) return;
+  localStorage.removeItem('gilbut_gate'); localStorage.removeItem('gilbut_myid'); location.reload();
+}
+
+/* ================= lightbox ================= */
+function openLightbox(id){
+  const g=GALLERY[id]; if(!g) return;
+  const liked=g.likes&&g.likes[MYID]; const likes=g.likes?Object.keys(g.likes).length:0;
+  document.getElementById('lbImg').src=g.url;
+  document.getElementById('lbCap').innerHTML=`${esc(g.caption||'')} <span style="color:var(--muted)">· by ${esc(g.by||'')}</span><br>
+    <button onclick="toggleLike('${id}');openLightbox('${id}')" style="margin-top:12px;background:${liked?'var(--red)':'var(--surface-3)'};border:1px solid var(--line);color:#fff;padding:9px 20px;border-radius:11px;font-weight:700">♥ ${likes}</button>
+    ${canDelete(g.by)?`<button onclick="del('gallery','${id}');closeLightbox()" style="margin-top:12px;margin-left:8px;background:none;border:1px solid var(--line);color:var(--red-2);padding:9px 16px;border-radius:11px">삭제</button>`:''}`;
+  document.getElementById('lightbox').classList.add('on');
+}
+function closeLightbox(){ document.getElementById('lightbox').classList.remove('on'); }
+
+/* ================= util ================= */
+function timeAgo(ts){ if(!ts)return''; const s=(Date.now()-ts)/1000; if(s<60)return'방금'; if(s<3600)return Math.floor(s/60)+'분 전'; if(s<86400)return Math.floor(s/3600)+'시간 전'; if(s<604800)return Math.floor(s/86400)+'일 전'; return new Date(ts).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}); }
+let toastT;
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),1900); }
+
+boot();
+</script>
+</body>
+</html>
