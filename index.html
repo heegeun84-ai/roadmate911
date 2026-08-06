@@ -447,7 +447,9 @@ function boot(){
     afterConfig(v);
   });
   ref('members').on('value', s=>{ MEMBERS = s.val()||{};
+    membersLoaded=true;
     if(USE_FB && !rosterRepairTried && Object.keys(MEMBERS).length===0){ rosterRepairTried=true; seedRoster(); } // 명단이 비면 자동 복구
+    if(!appReady && localStorage.getItem('gilbut_gate')==='1'){ routeGate(); return; } // 명단 도착 후 재판정 → 로그인돼 있으면 바로 입장
     const gi=document.getElementById('gateIdentity');
     if(gi && !gi.classList.contains('hidden')) showIdentity(); // 명단이 늦게 도착해도 본인 선택 화면 갱신
     if(curTab==='members')render(); refreshHomeIfNeeded(); });
@@ -459,6 +461,7 @@ function boot(){
 }
 let seededOnce=false;
 let appReady=false;
+let membersLoaded=false;
 function afterConfig(v){
   if(!v && !seededOnce){ seededOnce=true; seed(); return; }
   if(appReady){ if(curTab)render(); return; } // config changed mid-session: don't reset the view
@@ -509,6 +512,11 @@ function seed(){
 function routeGate(){
   const passed = localStorage.getItem('gilbut_gate')==='1';
   if(!passed){ show('gateCode'); document.getElementById('codeInput').focus(); return; }
+  if(MYID && !membersLoaded){ // 새로고침 직후: 명단 로드 전엔 초기화하지 말고 대기 (도착하면 members 리스너가 재판정)
+    show('gateIdentity');
+    document.getElementById('idGrid').innerHTML=`<div style="grid-column:1/-1;text-align:center;color:var(--dim);padding:26px 8px;font-size:13px;line-height:1.7">불러오는 중… 🏁</div>`;
+    return;
+  }
   if(!MYID || !MEMBERS[MYID]){ showIdentity(); return; }
   enterApp();
 }
@@ -573,11 +581,12 @@ async function saveProfile(){
   toast('환영합니다, '+name+'님 🏁'); enterApp();
 }
 
-function enterApp(){ appReady=true; show('app'); document.getElementById('tabs').classList.remove('hidden'); go('home'); }
+function enterApp(){ appReady=true; show('app'); document.getElementById('tabs').classList.remove('hidden'); go(localStorage.getItem('gilbut_tab')||'home'); }
 
 /* ================= navigation ================= */
 function go(tab){
   curTab=tab;
+  localStorage.setItem('gilbut_tab', tab);
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on', t.dataset.tab===tab));
   document.getElementById('app').scrollTop=0; window.scrollTo(0,0);
   render();
