@@ -416,7 +416,10 @@ function boot(){
     else if(!USE_FB || v===null){ /* handled by seed */ }
     afterConfig(v);
   });
-  ref('members').on('value', s=>{ MEMBERS = s.val()||{}; if(curTab==='members')render(); refreshHomeIfNeeded(); });
+  ref('members').on('value', s=>{ MEMBERS = s.val()||{};
+    const gi=document.getElementById('gateIdentity');
+    if(gi && !gi.classList.contains('hidden')) showIdentity(); // 명단이 늦게 도착해도 본인 선택 화면 갱신
+    if(curTab==='members')render(); refreshHomeIfNeeded(); });
   ref('events').on('value',  s=>{ EVENTS  = s.val()||{}; if(curTab==='events'||curTab==='home')render(); });
   ref('spots').on('value',   s=>{ SPOTS   = s.val()||{}; if(curTab==='spots')render(); });
   ref('gallery').on('value', s=>{ GALLERY = s.val()||{}; if(curTab==='gallery'||curTab==='home')render(); });
@@ -481,7 +484,7 @@ function showIdentity(){
   show('gateIdentity');
   const grid=document.getElementById('idGrid');
   const list=Object.entries(MEMBERS).map(([id,m])=>({id,...m})).sort((a,b)=>(a.ts||0)-(b.ts||0));
-  if(!list.length){ showNewMember(); return; }
+  if(!list.length){ grid.innerHTML=`<div style="grid-column:1/-1;text-align:center;color:var(--dim);padding:20px 8px;font-size:13px;line-height:1.6">멤버 명단 불러오는 중… 🏁</div>`; return; }
   grid.innerHTML=list.map(m=>`<button class="id-item" onclick="claimMember('${m.id}')">
     <span class="dot" style="background:${m.colorHex||'#3A3E45'}"></span>
     <span><span class="nm">${esc(m.name)}</span><span class="bi">${esc(m.bio||'')}</span></span>
