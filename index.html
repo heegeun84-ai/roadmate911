@@ -614,6 +614,7 @@ function renderHome(){
 
 function renderMembers(){
   let h=`<div class="sec-title" style="margin-top:4px"><h3>멤버 도감 · ${Object.keys(MEMBERS).length}/14</h3><button class="add" onclick="editMe()">내 카드 수정</button></div>`;
+  if(isAdmin) h+=`<div style="background:rgba(213,0,28,.1);border:1px solid var(--red-deep);border-radius:12px;padding:10px 13px;margin-bottom:12px;font-size:12px;color:var(--red-2);font-weight:600">🛠 관리자 모드 · 카드를 탭하면 <b>수정·강제 탈퇴</b> 가능</div>`;
   const list=Object.entries(MEMBERS).map(([id,m])=>({id,...m})).sort((a,b)=>(a.ts||0)-(b.ts||0));
   if(!list.length) return h+`<div class="empty"><span class="em">🏎️</span>아직 등록된 멤버가 없어요.</div>`;
   h+='<div class="mgrid">';
@@ -868,16 +869,20 @@ function openMember(id){
     <div class="kv"><span class="k">차량번호</span><span>${m.plate?'···'+esc(m.plate):'—'}</span></div>
     <div class="kv"><span class="k">함께한 기간</span><span>${(()=>{const j=joinInfo(m.joinDate);return j?esc(j.ym+' · '+j.text):'—';})()}</span></div>
     <div class="kv"><span class="k">보유 이력·드림카</span><span style="text-align:right;max-width:62%">${esc(m.history||'—')}</span></div>
-    ${id===MYID?`<button class="btn ghost" style="margin-top:16px" onclick="editMe()">내 카드 수정</button>`:''}`);
+    ${(id===MYID||isAdmin)?`<button class="btn ghost" style="margin-top:16px" onclick="editMember('${id}')">${id===MYID?'내 카드 수정':'이 카드 수정 (관리자)'}</button>`:''}
+    ${(isAdmin&&id!==MYID)?`<button class="del-link" style="margin-top:12px;color:var(--red-2)" onclick="kickMember('${id}')">⚠️ 이 멤버 강제 탈퇴 (관리자)</button>`:''}`);
 }
 let pendingMemberPhoto=null;
-function editMe(){
-  const m=MEMBERS[MYID]||{};
+let editingId=null;
+function editMe(){ editMember(MYID); }
+function editMember(id){
+  id=id||MYID; editingId=id;
+  const m=MEMBERS[id]||{};
   pendingMemberPhoto=null;
   closeSheet();
   setTimeout(()=>{
     pfColor=m.colorHex||'#D5001C';
-    openSheet(`<h3>내 오너 카드 수정</h3><p class="sh-sub">멤버 도감에 표시되는 정보예요.</p>
+    openSheet(`<h3>${id===MYID?'내 오너 카드 수정':esc(m.name||'멤버')+' 카드 수정 (관리자)'}</h3><p class="sh-sub">멤버 도감에 표시되는 정보예요.</p>
       <div class="lbl">차량 사진 (내 911)</div>
       <input class="field" type="file" accept="image/*" onchange="pickMemberPhoto(event)">
       <div id="emPhotoWrap" style="${m.photo?'':'display:none;'}margin-bottom:12px"><img id="emPhoto" src="${m.photo||''}" style="width:100%;border-radius:12px;max-height:200px;object-fit:cover"></div>
@@ -891,14 +896,16 @@ function editMe(){
         <div><div class="lbl">가입 (년월)</div><input id="emJoin" class="field" type="month" value="${esc(m.joinDate||'')}"></div></div>
       <div class="lbl">한줄 소개</div><input id="emBio" class="field" value="${esc(m.bio||'')}" placeholder="예: 주말 새벽 와인딩 러버 🏁">
       <div class="lbl">보유 이력 · 드림카</div><input id="emHistory" class="field" value="${esc(m.history||'')}" placeholder="예: 997 → 992 GTS · 드림카 GT3 RS">
-      <button class="btn" onclick="saveMe()">저장</button>`);
+      <button class="btn" onclick="saveMember('${id}')">저장</button>`);
     const wrap=document.getElementById('emSw');
     const build=()=>{ wrap.innerHTML=''; CAR_COLORS.forEach(([nm,hex])=>{ const b=document.createElement('button'); b.className='sw'+(hex===pfColor?' on':''); b.style.background=hex; b.onclick=()=>{pfColor=hex;document.getElementById('emColorName').value=nm;build();}; wrap.appendChild(b);}); };
     build();
   },260);
 }
 function pickMemberPhoto(e){ const f=e.target.files[0]; if(!f)return; resizeImg(f,d=>{ pendingMemberPhoto=d; const w=document.getElementById('emPhotoWrap'); document.getElementById('emPhoto').src=d; w.style.display='block'; }); }
-function saveMe(){
+function saveMe(){ saveMember(MYID); }
+function saveMember(id){
+  id=id||editingId||MYID;
   const name=document.getElementById('emName').value.trim(); if(!name){ toast('이름을 입력해주세요'); return; }
   const upd={ name, nickname:document.getElementById('emNick').value.trim(), colorHex:pfColor,
     colorName:document.getElementById('emColorName').value.trim()||colorOf(pfColor),
@@ -906,8 +913,15 @@ function saveMe(){
     plate:document.getElementById('emPlate').value.trim(), joinDate:document.getElementById('emJoin').value,
     history:document.getElementById('emHistory').value.trim(), bio:document.getElementById('emBio').value.trim() };
   if(pendingMemberPhoto) upd.photo=pendingMemberPhoto;
-  ref('members/'+MYID).update(upd);
-  pendingMemberPhoto=null; closeSheet(); toast('저장됐어요'); if(curTab==='members')render();
+  ref('members/'+id).update(upd);
+  pendingMemberPhoto=null; editingId=null; closeSheet(); toast('저장됐어요'); if(curTab==='members')render();
+}
+function kickMember(id){
+  const m=MEMBERS[id]; if(!m) return;
+  if(!isAdmin){ toast('관리자만 가능해요'); return; }
+  if(!confirm(`${m.name||'멤버'} 님을 강제 탈퇴시킬까요?\n카드가 삭제됩니다. (되돌릴 수 없어요)`)) return;
+  ref('members/'+id).remove();
+  closeSheet(); toast(`${m.name||'멤버'} 님 강제 탈퇴 처리됐어요`); if(curTab==='members')render();
 }
 
 /* ================= admin ================= */
