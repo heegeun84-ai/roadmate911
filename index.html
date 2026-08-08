@@ -186,6 +186,8 @@
   .gitem .cap{position:absolute;left:0;right:0;bottom:0;padding:16px 10px 8px;font-size:11px;color:#fff;
     background:linear-gradient(transparent,rgba(0,0,0,.75));display:flex;justify-content:space-between;align-items:flex-end;}
   .gitem .lk{display:flex;align-items:center;gap:3px;}
+  .gpick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px;}
+  .gpick-th{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;border:1px solid var(--line);}
   .albgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
   .alb{cursor:pointer;transition:transform .14s;}
   .alb:active{transform:scale(.97);}
@@ -886,29 +888,37 @@ function saveSpot(editId){
 }
 
 function openGallery(){
-  openSheet(`<h3>사진 올리기</h3><p class="sh-sub">기기에서 사진을 선택하면 자동으로 최적화돼요.</p>
-    <input id="gFile" class="field" type="file" accept="image/*" onchange="pickImg(event)">
-    <div id="gPreviewWrap" style="display:none;margin-bottom:12px"><img id="gPreview" style="width:100%;border-radius:12px;max-height:240px;object-fit:cover"></div>
-    <input id="gCap" class="field" placeholder="한줄 캡션 (선택)">
-    <button class="btn" onclick="saveGallery()">올리기</button>`);
+  pendingImgs=[];
+  openSheet(`<h3>사진 올리기</h3><p class="sh-sub">여러 장을 한 번에 선택할 수 있어요. 자동으로 최적화돼요.</p>
+    <input id="gFile" class="field" type="file" accept="image/*" multiple onchange="pickImg(event)">
+    <div id="gPreviewWrap" class="gpick" style="display:none"></div>
+    <input id="gCap" class="field" placeholder="한줄 캡션 (선택 · 모든 사진에 적용)">
+    <button class="btn" id="gUpBtn" onclick="saveGallery()">올리기</button>`);
 }
-let pendingImg=null;
+let pendingImgs=[];
 function pickImg(e){
-  const file=e.target.files[0]; if(!file) return;
-  const rd=new FileReader();
-  rd.onload=ev=>{ const img=new Image(); img.onload=()=>{
-    const max=1200; let{width:w,height:h}=img; if(w>max||h>max){ const r=Math.min(max/w,max/h); w=Math.round(w*r); h=Math.round(h*r); }
-    const cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.getContext('2d').drawImage(img,0,0,w,h);
-    pendingImg=cv.toDataURL('image/jpeg',0.72);
-    document.getElementById('gPreview').src=pendingImg; document.getElementById('gPreviewWrap').style.display='block';
-  }; img.src=ev.target.result; };
-  rd.readAsDataURL(file);
+  const files=[...(e.target.files||[])]; if(!files.length) return;
+  if(files.length>20){ toast('한 번에 최대 20장까지 올릴 수 있어요'); files.length=20; }
+  pendingImgs=[];
+  const wrap=document.getElementById('gPreviewWrap'); wrap.innerHTML=''; wrap.style.display='grid';
+  const btn=document.getElementById('gUpBtn'); btn.textContent='사진 처리 중…';
+  let done=0;
+  files.forEach((file,i)=>{
+    resizeImg(file, d=>{
+      pendingImgs[i]=d; done++;
+      const im=document.createElement('img'); im.src=d; im.className='gpick-th'; wrap.appendChild(im);
+      if(done===files.length){ btn.textContent=`${files.length}장 올리기`; }
+    });
+  });
 }
 function saveGallery(){
-  if(!pendingImg){ toast('사진을 선택해주세요'); return; }
+  const imgs=pendingImgs.filter(Boolean);
+  if(!imgs.length){ toast('사진을 선택해주세요'); return; }
   const albumId=(curAlbum && curAlbum!=='_all')?curAlbum:null;
-  ref('gallery').push({ url:pendingImg, caption:document.getElementById('gCap').value.trim(), albumId, by:MEMBERS[MYID]?.name||'멤버', likes:{}, ts:Date.now() });
-  pendingImg=null; closeSheet(); toast('사진이 올라갔어요 📸');
+  const cap=document.getElementById('gCap').value.trim();
+  const by=MEMBERS[MYID]?.name||'멤버'; const base=Date.now();
+  imgs.forEach((url,i)=> ref('gallery').push({ url, caption:cap, albumId, by, likes:{}, ts:base+i }) );
+  pendingImgs=[]; closeSheet(); toast(imgs.length>1?`사진 ${imgs.length}장이 올라갔어요 📸`:'사진이 올라갔어요 📸');
 }
 
 /* member detail / edit */
