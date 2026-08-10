@@ -174,6 +174,9 @@
   .spot-map{width:100%;max-height:220px;object-fit:cover;display:block;}
   .spot-map-tag{position:absolute;left:8px;bottom:8px;font-size:11px;font-weight:700;color:#fff;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);padding:4px 9px;border-radius:8px;}
   .maplink{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--red-2);font-weight:700;text-decoration:none;}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:13px;padding:5px;margin-bottom:11px;}
+  .seg button{border:none;background:none;color:var(--muted);font-weight:700;font-size:13px;padding:9px 4px;border-radius:9px;transition:.15s;}
+  .seg button.on{background:var(--red);color:#fff;box-shadow:0 6px 16px -8px rgba(213,0,28,.7);}
   .filters{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px;-ms-overflow-style:none;scrollbar-width:none;}
   .filters::-webkit-scrollbar{display:none;}
   .filters .fchip{white-space:nowrap;padding:7px 14px;border-radius:99px;font-size:12.5px;font-weight:600;background:var(--surface-2);border:1px solid var(--line);color:var(--muted);}
@@ -717,13 +720,23 @@ function renderEvents(){
 }
 
 const SPOT_CATS=[['all','전체'],['드라이브','드라이브'],['와인딩','와인딩'],['맛집','맛집'],['카페','카페'],['포토스팟','포토스팟']];
-const SPOT_STYLE={'드라이브':['#1E3A6E','#7Fb0ff'],'와인딩':['#8A0012','#ff8a9a'],'맛집':['#7a4a00','#ffcf7a'],'카페':['#3a2a10','#e0c090'],'포토스팟':['#1E4536','#8ee0b8']};
+const SHOP_CATS=[['all','전체'],['정비·오일','정비·오일'],['타이어·휠','타이어·휠'],['외형·복원','외형·복원'],['가죽·인테리어','가죽·인테리어'],['디테일링·PPF','디테일링·PPF']];
+const SPOT_STYLE={'드라이브':['#1E3A6E','#7Fb0ff'],'와인딩':['#8A0012','#ff8a9a'],'맛집':['#7a4a00','#ffcf7a'],'카페':['#3a2a10','#e0c090'],'포토스팟':['#1E4536','#8ee0b8'],
+  '정비·오일':['#0f3d4a','#7fd8ef'],'타이어·휠':['#3a3a3a','#cfcfcf'],'외형·복원':['#5a2a00','#ffb37a'],'가죽·인테리어':['#4a2a3a','#e8a8c8'],'디테일링·PPF':['#123a5a','#8ac2ff']};
+const SHOP_CAT_KEYS=SHOP_CATS.slice(1).map(c=>c[0]);
+let spotGroup='place'; // 'place' | 'shop'
 function renderSpots(){
-  let h=`<div class="sec-title" style="margin-top:4px"><h3>코스 · 맛집</h3><button class="add" onclick="openSpot()">＋ 공유하기</button></div>`;
-  h+=`<div class="filters">`+SPOT_CATS.map(([k,l])=>`<button class="fchip ${spotFilter===k?'on':''}" onclick="setSpotFilter('${k}')">${l}</button>`).join('')+`</div>`;
+  const isShop=spotGroup==='shop';
+  let h=`<div class="sec-title" style="margin-top:4px"><h3>${isShop?'정비 · 업체':'코스 · 맛집'}</h3><button class="add" onclick="openSpot()">＋ 공유하기</button></div>`;
+  h+=`<div class="seg"><button class="${isShop?'':'on'}" onclick="setSpotGroup('place')">🛣️ 코스·맛집</button><button class="${isShop?'on':''}" onclick="setSpotGroup('shop')">🔧 정비·업체</button></div>`;
+  const cats=isShop?SHOP_CATS:SPOT_CATS;
+  h+=`<div class="filters">`+cats.map(([k,l])=>`<button class="fchip ${spotFilter===k?'on':''}" onclick="setSpotFilter('${k}')">${l}</button>`).join('')+`</div>`;
   let list=Object.entries(SPOTS).map(([id,s])=>({id,...s})).sort((a,b)=>b.ts-a.ts);
+  list=list.filter(s=> isShop ? SHOP_CAT_KEYS.includes(s.cat) : !SHOP_CAT_KEYS.includes(s.cat));
   if(spotFilter!=='all') list=list.filter(s=>s.cat===spotFilter);
-  if(!list.length) return h+`<div class="empty"><span class="em">🛣️</span>공유된 장소가 없어요.<br>좋은 코스나 맛집을 추천해주세요.</div>`;
+  if(!list.length) return h+(isShop
+    ?`<div class="empty"><span class="em">🔧</span>아직 공유된 업체가 없어요.<br>검증된 정비·복원·디테일링 업체를 추천해주세요.</div>`
+    :`<div class="empty"><span class="em">🛣️</span>공유된 장소가 없어요.<br>좋은 코스나 맛집을 추천해주세요.</div>`);
   list.forEach(s=>{
     const st=SPOT_STYLE[s.cat]||['#333','#ccc'];
     h+=`<div class="card spot">
@@ -733,8 +746,12 @@ function renderSpots(){
         ? `<a class="spot-map-wrap" href="${esc(s.mapUrl)}" target="_blank" rel="noopener"><img class="spot-map" src="${s.mapImg}" alt="코스 지도"><span class="spot-map-tag">🗺️ 코스 지도 · 네이버 열기</span></a>`
         : `<div class="spot-map-wrap" onclick="openSpotMap('${s.id}')"><img class="spot-map" src="${s.mapImg}" alt="코스 지도"><span class="spot-map-tag">🗺️ 코스 지도</span></div>`):''}
       ${s.desc?`<div class="desc">${esc(s.desc)}</div>`:''}
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
-        ${s.mapUrl?`<a class="maplink" href="${esc(s.mapUrl)}" target="_blank" rel="noopener">📍 네이버 지도 열기</a>`:'<span class="byline">by '+esc(s.by||'')+'</span>'}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;flex-wrap:wrap;gap:8px">
+        <span style="display:flex;gap:14px;align-items:center">
+          ${s.mapUrl?`<a class="maplink" href="${esc(s.mapUrl)}" target="_blank" rel="noopener">📍 지도</a>`:''}
+          ${s.phone?`<a class="maplink" href="tel:${esc(s.phone)}">📞 전화</a>`:''}
+          ${(!s.mapUrl&&!s.phone)?'<span class="byline">by '+esc(s.by||'')+'</span>':''}
+        </span>
         ${canDelete(s.by)?`<span style="display:flex;gap:14px"><button class="del-link" style="width:auto;margin:0;font-size:12px;color:var(--muted)" onclick="openSpot('${s.id}')">수정</button><button class="del-link" style="width:auto;margin:0;font-size:12px" onclick="del('spots','${s.id}')">삭제</button></span>`:''}
       </div>
     </div>`;
@@ -742,6 +759,7 @@ function renderSpots(){
   return h;
 }
 function setSpotFilter(k){ spotFilter=k; render(); }
+function setSpotGroup(g){ spotGroup=g; spotFilter='all'; render(); }
 
 function renderGallery(){
   return curAlbum===null ? renderAlbumList() : renderAlbumPhotos(curAlbum);
@@ -861,30 +879,40 @@ let pendingSpotMap=null;
 function openSpot(editId){
   const s=editId?SPOTS[editId]:null;
   pendingSpotMap=null;
-  const cats=['드라이브','와인딩','맛집','카페','포토스팟'];
-  openSheet(`<h3>${s?'코스 · 맛집 수정':'코스 · 맛집 공유'}</h3><p class="sh-sub">좋은 드라이브 코스나 맛집을 추천해요.</p>
+  const placeCats=['드라이브','와인딩','맛집','카페','포토스팟'];
+  const shopCats=SHOP_CAT_KEYS;
+  const curCat = s ? s.cat : (spotGroup==='shop' ? shopCats[0] : placeCats[0]);
+  openSheet(`<h3>${s?'수정':'공유하기'}</h3><p class="sh-sub">코스·맛집이나 검증된 정비·업체를 추천해요.</p>
     <div class="lbl">종류</div>
-    <select id="spCat" class="field">${cats.map(c=>`<option ${s&&s.cat===c?'selected':''}>${c}</option>`).join('')}</select>
-    <input id="spTitle" class="field" placeholder="이름 (예: 미시령 옛길)" value="${s?esc(s.title||''):''}">
-    <input id="spArea" class="field" placeholder="지역 (예: 강원 인제)" value="${s?esc(s.area||''):''}">
+    <select id="spCat" class="field">
+      <optgroup label="🛣️ 코스 · 맛집">${placeCats.map(c=>`<option ${curCat===c?'selected':''}>${c}</option>`).join('')}</optgroup>
+      <optgroup label="🔧 정비 · 업체">${shopCats.map(c=>`<option ${curCat===c?'selected':''}>${c}</option>`).join('')}</optgroup>
+    </select>
+    <input id="spTitle" class="field" placeholder="이름 (예: 미시령 옛길 / OO모터스)" value="${s?esc(s.title||''):''}">
+    <input id="spArea" class="field" placeholder="지역 (예: 강원 인제 / 서울 성수)" value="${s?esc(s.area||''):''}">
+    <input id="spPhone" class="field" placeholder="전화번호 (업체 추천 시 · 선택)" inputmode="tel" value="${s?esc(s.phone||''):''}">
     <div class="lbl">네이버 지도 / 경로 링크</div>
     <input id="spMap" class="field" placeholder="네이버 지도·경로 공유 링크 붙여넣기" value="${s?esc(s.mapUrl||''):''}">
-    <div class="lbl">코스 지도 이미지 ${s&&s.mapImg?'(새로 선택하면 교체돼요)':'(선택)'}</div>
-    <p style="font-size:11px;color:var(--dim);margin:-6px 0 8px;line-height:1.5">네이버 지도에서 경로/위치 화면을 캡처해 올리면 코스 지도로 표시돼요. (드라이브·와인딩 추천)</p>
+    <div class="lbl">지도·사진 이미지 ${s&&s.mapImg?'(새로 선택하면 교체돼요)':'(선택)'}</div>
+    <p style="font-size:11px;color:var(--dim);margin:-6px 0 8px;line-height:1.5">드라이브·와인딩은 네이버 경로 캡처, 업체는 간판·작업 사진을 올려도 좋아요.</p>
     <input class="field" type="file" accept="image/*" onchange="pickSpotMap(event)">
     <div id="spMapWrap" style="${s&&s.mapImg?'':'display:none;'}margin-bottom:12px"><img id="spMapPrev" src="${s&&s.mapImg?s.mapImg:''}" style="width:100%;border-radius:12px;max-height:200px;object-fit:cover"></div>
-    <textarea id="spDesc" class="field" placeholder="한마디 추천평">${s?esc(s.desc||''):''}</textarea>
+    <textarea id="spDesc" class="field" placeholder="한마디 추천평 (예: 사장님이 992 전문, 공임 합리적)">${s?esc(s.desc||''):''}</textarea>
     <button class="btn" onclick="saveSpot('${editId||''}')">${s?'수정 완료':'공유하기'}</button>`);
 }
 function pickSpotMap(e){ const f=e.target.files[0]; if(!f)return; resizeImg(f,d=>{ pendingSpotMap=d; document.getElementById('spMapPrev').src=d; document.getElementById('spMapWrap').style.display='block'; }); }
 function saveSpot(editId){
   const title=document.getElementById('spTitle').value.trim(); if(!title){ toast('이름을 입력해주세요'); return; }
-  const data={ cat:document.getElementById('spCat').value, title, area:document.getElementById('spArea').value.trim(),
+  const cat=document.getElementById('spCat').value;
+  const data={ cat, title, area:document.getElementById('spArea').value.trim(),
+    phone:document.getElementById('spPhone').value.trim(),
     mapUrl:document.getElementById('spMap').value.trim(), desc:document.getElementById('spDesc').value.trim() };
   if(pendingSpotMap) data.mapImg=pendingSpotMap;
   if(editId){ ref('spots/'+editId).update(data); toast('수정됐어요'); }
   else { ref('spots').push(Object.assign(data,{ by:MEMBERS[MYID]?.name||'멤버', ts:Date.now() })); toast('공유됐어요'); }
-  pendingSpotMap=null; closeSheet();
+  // 저장한 종류에 맞는 그룹으로 화면 전환
+  spotGroup = SHOP_CAT_KEYS.includes(cat)?'shop':'place'; spotFilter='all';
+  pendingSpotMap=null; closeSheet(); if(curTab==='spots')render();
 }
 
 function openGallery(){
