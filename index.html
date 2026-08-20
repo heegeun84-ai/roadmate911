@@ -466,6 +466,7 @@ function boot(){
   ref('members').on('value', s=>{ MEMBERS = s.val()||{};
     membersLoaded=true;
     if(USE_FB && !rosterRepairTried && Object.keys(MEMBERS).length===0){ rosterRepairTried=true; seedRoster(); } // 명단이 비면 자동 복구
+    runPinFixes(); // 관리자 요청 PIN 변경 1회 적용
     if(!appReady && localStorage.getItem('gilbut_gate')==='1'){ routeGate(); return; } // 명단 도착 후 재판정 → 로그인돼 있으면 바로 입장
     const gi=document.getElementById('gateIdentity');
     if(gi && !gi.classList.contains('hidden')) showIdentity(); // 명단이 늦게 도착해도 본인 선택 화면 갱신
@@ -539,6 +540,20 @@ function seedSepEvent(){
     by:'박희근', ts:Date.now()
   });
   ref('config/seedEv202609').set(true);
+}
+// 관리자 요청 PIN 변경(해시만 포함, 1회 적용 후 config 플래그로 종료)
+const PIN_FIXES=[ {flag:'pinFix_cyp_1', name:'최영표', hash:'d0878ec5e305b101db853c8aa128c526d2e3f21525aabc8eede21d054aaaff25'} ];
+let pinFixTried=false;
+function runPinFixes(){
+  if(!USE_FB || pinFixTried || !CFG.seeded) return;
+  pinFixTried=true;
+  PIN_FIXES.forEach(f=>{
+    if(CFG[f.flag]) return;
+    const ent=Object.entries(MEMBERS).find(([id,m])=>m && m.name===f.name);
+    if(!ent) return;
+    ref('members/'+ent[0]+'/pinHash').set(f.hash);
+    ref('config/'+f.flag).set(true);
+  });
 }
 let rosterRepairTried=false;
 function seedRoster(){
