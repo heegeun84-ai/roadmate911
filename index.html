@@ -458,7 +458,7 @@ function boot(){
     const gi=document.getElementById('gateIdentity');
     if(gi && !gi.classList.contains('hidden')) showIdentity(); // 명단이 늦게 도착해도 본인 선택 화면 갱신
     if(curTab==='members')render(); refreshHomeIfNeeded(); });
-  ref('events').on('value',  s=>{ EVENTS  = s.val()||{}; if(curTab==='events'||curTab==='home')render(); });
+  ref('events').on('value',  s=>{ EVENTS  = s.val()||{}; seedSepEvent(); if(curTab==='events'||curTab==='home')render(); });
   ref('spots').on('value',   s=>{ SPOTS   = s.val()||{}; if(curTab==='spots')render(); });
   ref('gallery').on('value', s=>{ GALLERY = s.val()||{}; if(curTab==='gallery'||curTab==='home')render(); });
   ref('albums').on('value',  s=>{ ALBUMS  = s.val()||{}; if(curTab==='gallery')render(); });
@@ -491,6 +491,43 @@ const ROSTER = [
   {name:'이진홍', bio:"'88 · 마구타"},
   {name:'최봉호', bio:"'79 · 개포"}
 ];
+// 9월 1차벙 일정 자동 등록 (고정 키 + config 플래그로 1회만, 삭제해도 재생성 안 됨)
+let sepEvTried=false;
+function seedSepEvent(){
+  if(!USE_FB || sepEvTried || !CFG.seeded || CFG.seedEv202609) return;
+  if(EVENTS && EVENTS['ev20260905']) return;
+  sepEvTried=true;
+  ref('events/ev20260905').update({
+    title:'9월 1차벙 · 진부령 새벽 와인딩 🏔️→🌊',
+    date:'2026-09-05', time:'04:00',
+    place:'잠실 한강공원 제3주차장 집결',
+    mapUrl:'',
+    desc:`산 → 계곡 → 밥 → 바다까지 한방에!!
+[거리가 있으니 되시는 분들만!!]
+
+🚗 코스
+잠실 한강공원 제3주차장 출발
+→ 진부령계곡
+→ 속초 밥집
+→ 커피 ☕
+→ 양양고속도로 타고 복귀
+
+⏰ 새벽 4시 집결 (요즘은 4시 30분 출발해도 막힙니다!)
+
+진부령 답사 완료.. 지렸슴.... 길이 너무 좋아요
+방지턱 제로!!! 와인딩코스 + 고속도로
+
+⛽ 기름은 미리 넉넉하게 채워오시고
+🚻 화장실도 미리 다녀오시고...
+잠깐만요 주유 좀 → 금지...
+
+이번에도 재미있게 다녀오시죠!
+
++9월 1차벙으로 2차도 있음.. 커밍순..`,
+    by:'박희근', ts:Date.now()
+  });
+  ref('config/seedEv202609').set(true);
+}
 let rosterRepairTried=false;
 function seedRoster(){
   // 고정 키(m01~m14)로 넣어 중복/레이스 방지, 여러 기기에서 동시에 실행돼도 안전
