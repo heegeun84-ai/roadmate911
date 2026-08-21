@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>기상 루틴 1분 — 세로 강의 애니메이션 (1080×1920)</title>
+<style>
+  @font-face{font-family:'Pretendard';src:url('fonts/Pretendard-Regular.otf') format('opentype');font-weight:400;}
+  @font-face{font-family:'Pretendard';src:url('fonts/Pretendard-Medium.otf') format('opentype');font-weight:500;}
+  @font-face{font-family:'Pretendard';src:url('fonts/Pretendard-SemiBold.otf') format('opentype');font-weight:600;}
+  @font-face{font-family:'Pretendard';src:url('fonts/Pretendard-Bold.otf') format('opentype');font-weight:700;}
+  @font-face{font-family:'Pretendard';src:url('fonts/Pretendard-ExtraBold.otf') format('opentype');font-weight:800;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{background:#222;}
+  #root{
+    position:relative;width:1080px;height:1920px;overflow:hidden;
+    font-family:'Pretendard',sans-serif;color:#294B41;
+    background:linear-gradient(180deg,#EDF7F0 0%,#DFF0E6 55%,#D3EADD 100%);
+    -webkit-font-smoothing:antialiased;word-break:keep-all;
+  }
+  .scene{position:absolute;inset:0;opacity:0;}
+  /* ---------- common scene template ---------- */
+  .shead{position:absolute;left:72px;right:72px;top:150px;text-align:center;}
+  .steppill{display:inline-block;padding:14px 40px;border-radius:999px;color:#fff;
+    font-weight:800;font-size:40px;letter-spacing:2px;margin-bottom:26px;}
+  .skicker{font-size:42px;font-weight:600;color:#679384;margin-bottom:12px;}
+  .stitle{font-size:82px;font-weight:800;letter-spacing:-1px;}
+  .stage{position:absolute;left:72px;top:410px;width:936px;height:850px;background:#fff;
+    border-radius:48px;box-shadow:0 24px 60px rgba(41,75,65,.10);}
+  .stage svg{position:absolute;inset:0;}
+  .chips{position:absolute;left:96px;right:96px;top:1286px;display:flex;flex-direction:column;gap:20px;align-items:stretch;}
+  .chip{display:flex;align-items:center;gap:26px;background:#fff;border-radius:30px;
+    padding:16px 30px;box-shadow:0 10px 26px rgba(41,75,65,.08);border:5px solid transparent;}
+  .cnum{flex:0 0 auto;width:64px;height:64px;border-radius:50%;color:#fff;font-weight:800;font-size:36px;
+    display:flex;align-items:center;justify-content:center;}
+  .ctxt{display:flex;flex-direction:column;gap:3px;}
+  .ctxt b{font-size:43px;font-weight:700;color:#294B41;}
+  .ctxt small{font-size:31px;font-weight:500;color:#6E9486;}
+  /* ---------- HUD ---------- */
+  #hud{position:absolute;inset:0;opacity:0;pointer-events:none;}
+  #hudpill{position:absolute;top:52px;left:50%;transform:translateX(-50%);background:#fff;
+    padding:14px 38px;border-radius:999px;font-size:34px;font-weight:700;color:#3D6B5C;
+    box-shadow:0 8px 20px rgba(41,75,65,.10);}
+  #prog{position:absolute;left:0;right:0;top:1706px;display:flex;justify-content:center;gap:0;}
+  .pnode{width:200px;display:flex;flex-direction:column;align-items:center;position:relative;}
+  .pcirc{width:86px;height:86px;border-radius:50%;background:#fff;border:6px solid #CBDFD5;
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:40px;color:#9DB4AA;position:relative;}
+  .pcirc svg{position:absolute;inset:0;}
+  .plabel{margin-top:14px;font-size:33px;font-weight:600;color:#7D9C90;}
+  .pline{position:absolute;top:43px;left:-57px;width:114px;height:10px;border-radius:5px;background:#CBDFD5;}
+  .pfill{position:absolute;top:0;left:0;height:10px;border-radius:5px;background:#27A26F;width:0;}
+  /* ---------- intro ---------- */
+  #i_sun{position:absolute;left:50%;top:610px;margin-left:-350px;margin-top:-350px;}
+  #i_num{position:absolute;left:0;right:0;top:400px;text-align:center;font-size:120px;font-weight:800;color:#C98F2B;letter-spacing:6px;}
+  #i_title{position:absolute;left:0;right:0;top:520px;text-align:center;font-size:170px;font-weight:800;letter-spacing:-2px;}
+  #i_badge{position:absolute;left:50%;top:790px;transform:translateX(-50%);background:#FFB648;color:#fff;
+    font-size:52px;font-weight:800;padding:20px 56px;border-radius:999px;box-shadow:0 14px 30px rgba(232,161,60,.35);white-space:nowrap;}
+  #i_sub{position:absolute;left:72px;right:72px;top:950px;text-align:center;font-size:50px;font-weight:600;color:#5C7A70;}
+  #i_steps{position:absolute;left:0;right:0;top:1120px;display:flex;justify-content:center;gap:30px;}
+  .istep{background:#fff;border-radius:36px;width:206px;padding:34px 0 30px;text-align:center;
+    box-shadow:0 12px 30px rgba(41,75,65,.10);}
+  .istep .n{width:74px;height:74px;border-radius:50%;margin:0 auto 16px;color:#fff;font-size:40px;font-weight:800;
+    display:flex;align-items:center;justify-content:center;}
+  .istep .t{font-size:38px;font-weight:700;color:#3D6B5C;}
+  #i_hint{position:absolute;left:0;right:0;top:1560px;text-align:center;font-size:44px;font-weight:600;color:#679384;}
+  #i_bed{position:absolute;left:50%;top:1620px;transform:translateX(-50%);}
+  /* ---------- outro ---------- */
+  #o_title{position:absolute;left:0;right:0;top:190px;text-align:center;font-size:88px;font-weight:800;}
+  #o_sub{position:absolute;left:0;right:0;top:310px;text-align:center;font-size:46px;font-weight:600;color:#679384;}
+  #o_card{position:absolute;left:96px;right:96px;top:430px;background:#fff;border-radius:48px;
+    box-shadow:0 24px 60px rgba(41,75,65,.10);padding:48px 56px;display:flex;flex-direction:column;gap:34px;}
+  .orow{display:flex;align-items:center;gap:34px;}
+  .orow .n{flex:0 0 auto;width:84px;height:84px;border-radius:50%;color:#fff;font-weight:800;font-size:44px;
+    display:flex;align-items:center;justify-content:center;}
+  .orow .tx{flex:1;display:flex;flex-direction:column;gap:6px;}
+  .orow .tx b{font-size:50px;font-weight:700;color:#294B41;}
+  .orow .tx small{font-size:32px;font-weight:500;color:#6E9486;}
+  .orow .chk{flex:0 0 auto;width:76px;height:76px;}
+  #o_msg{position:absolute;left:0;right:0;top:1348px;text-align:center;font-size:72px;font-weight:800;color:#1F8A5D;}
+  #o_msg2{position:absolute;left:0;right:0;top:1462px;text-align:center;font-size:44px;font-weight:600;color:#679384;}
+</style>
+</head>
+<body>
+<div id="root">
+
+  <!-- background decor -->
+  <svg id="bg" width="1080" height="1920" style="position:absolute;inset:0">
+    <circle id="bgb1" cx="140" cy="360" r="230" fill="#FFFFFF" opacity="0.28"/>
+    <circle id="bgb2" cx="980" cy="820" r="280" fill="#FFFFFF" opacity="0.22"/>
+    <circle id="bgb3" cx="200" cy="1560" r="260" fill="#FFFFFF" opacity="0.2"/>
+  </svg>
+
+  <!-- ============ S0 INTRO ============ -->
+  <div class="scene" id="s0">
+    <div id="i_sun">
+      <svg width="700" height="700" viewBox="-350 -350 700 700">
+        <g id="i_sunrays" opacity="0.6">
+          <g id="i_raysg" fill="none" stroke="#FFD98A" stroke-width="16" stroke-linecap="round"></g>
+        </g>
+        <circle r="205" fill="#FFE7AE"/>
+        <circle r="160" fill="#FFD98A"/>
+      </svg>
+    </div>
+    <div id="i_num">01</div>
+    <div id="i_title">기상 루틴</div>
+    <div id="i_badge">아침을 여는 1분</div>
+    <div id="i_sub">잠에서 깬 몸을 부드럽게 깨우는 4단계</div>
+    <div id="i_steps">
+      <div class="istep" id="ist1"><div class="n" style="background:#27A26F">1</div><div class="t">깨우기</div></div>
+      <div class="istep" id="ist2"><div class="n" style="background:#2C9E93">2</div><div class="t">이완</div></div>
+      <div class="istep" id="ist3"><div class="n" style="background:#E39A3B">3</div><div class="t">일어나기</div></div>
+      <div class="istep" id="ist4"><div class="n" style="background:#5B8DD9">4</div><div class="t">양치</div></div>
+    </div>
+    <div id="i_hint">누운 자리에서, 천천히 따라해 보세요</div>
+  </div>
+
+  <!-- ============ S1 STEP1 ============ -->
+  <div class="scene" id="s1">
+    <div class="shead">
+      <div class="steppill" style="background:#27A26F">STEP 1</div>
+      <div class="skicker">누운 채로 시작해요</div>
+      <div class="stitle">뇌와 자율신경 깨우기</div>
+    </div>
+    <div class="stage">
+      <svg viewBox="0 0 936 850" width="936" height="850">
+        <!-- floor -->
+        <rect x="60" y="736" width="816" height="8" rx="4" fill="#E2EFE7"/>
+        <!-- bed -->
+        <rect x="132" y="640" width="34" height="100" rx="12" fill="#D9C2A0"/>
+        <rect x="756" y="640" width="34" height="100" rx="12" fill="#D9C2A0"/>
+        <rect x="96" y="580" width="744" height="84" rx="26" fill="#E9D8BC"/>
+        <rect x="108" y="488" width="720" height="112" rx="32" fill="#FFFFFF" stroke="#E4EFE9" stroke-width="4"/>
+        <rect x="130" y="442" width="196" height="100" rx="36" fill="#FFE9C4" transform="rotate(-4 228 492)"/>
+        <!-- person lying, head left -->
+        <g id="s1_body">
+          <!-- legs -->
+          <g id="s1_legB"><path d="M 610 442 L 764 438" stroke="#57997F" stroke-width="46" stroke-linecap="round" fill="none"/></g>
+          <g id="s1_legF"><path d="M 600 462 L 764 460" stroke="#63A893" stroke-width="46" stroke-linecap="round" fill="none"/></g>
+          <!-- feet (rotate around ankle) -->
+          <g id="s1_footB"><ellipse cx="782" cy="424" rx="22" ry="34" fill="#FFD9B9" transform="rotate(18 776 438)"/></g>
+          <g id="s1_footF"><ellipse cx="784" cy="446" rx="22" ry="34" fill="#FFD9B9" transform="rotate(22 778 460)"/></g>
+          <!-- ankle rotate ring -->
+          <g id="s1_ankRing" opacity="0">
+            <circle cx="788" cy="440" r="62" fill="none" stroke="#E39A3B" stroke-width="7" stroke-dasharray="18 16"/>
+            <path d="M 850 440 l -12 -18 M 850 440 l 14 -16" stroke="#E39A3B" stroke-width="7" stroke-linecap="round" fill="none"/>
+          </g>
+          <!-- torso -->
+          <g id="s1_chest">
+            <rect x="296" y="402" width="280" height="100" rx="50" fill="#7FBFA9"/>
+            <rect x="520" y="406" width="170" height="94" rx="46" fill="#63A893"/>
+          </g>
+          <!-- arms raised -->
+          <path d="M 352 434 Q 392 384 428 362" stroke="#6FB39C" stroke-width="40" stroke-linecap="round" fill="none"/>
+          <path d="M 336 452 Q 380 408 424 386" stroke="#7FBFA9" stroke-width="40" stroke-linecap="round" fill="none"/>
+          <!-- hands: fingers + palm -->
+          <g id="s1_handB">
+            <g id="s1_fingB" stroke="#F2BE93" stroke-width="12" stroke-linecap="round"></g>
+            <circle id="s1_palmB" cx="436" cy="344" r="27" fill="#FFD9B9"/>
+          </g>
+          <g id="s1_handF">
+            <g id="s1_fingF" stroke="#F2BE93" stroke-width="12" stroke-linecap="round"></g>
+            <circle id="s1_palmF" cx="430" cy="376" r="27" fill="#FFD9B9"/>
+          </g>
+          <!-- wrist rotate ring -->
+          <g id="s1_wrRing" opacity="0">
+            <circle cx="432" cy="360" r="66" fill="none" stroke="#E39A3B" stroke-width="7" stroke-dasharray="18 16"/>
+            <path d="M 498 360 l -12 -18 M 498 360 l 14 -16" stroke="#E39A3B" stroke-width="7" stroke-linecap="round" fill="none"/>
+          </g>
+          <!-- head -->
+          <g id="s1_head">
+            <circle cx="238" cy="452" r="74" fill="#FFD9B9"/>
+            <ellipse cx="234" cy="400" rx="66" ry="36" fill="#4A3B31"/>
+            <circle cx="174" cy="432" r="24" fill="#4A3B31"/>
+            <circle cx="292" cy="456" r="13" fill="#F5C79F"/>
+            <path id="s1_eye1" d="M 206 452 q 10 9 20 0" stroke="#3B3B3B" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <path id="s1_eye2" d="M 248 452 q 10 9 20 0" stroke="#3B3B3B" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <circle cx="202" cy="478" r="10" fill="#FFB9A0" opacity="0.65"/>
+            <circle cx="272" cy="478" r="10" fill="#FFB9A0" opacity="0.65"/>
+            <path d="M 230 486 q 9 8 18 0" stroke="#3B3B3B" stroke-width="6" stroke-linecap="round" fill="none"/>
+          </g>
+        </g>
+        <!-- breath ring on top of body -->
+        <g id="s1_ring" opacity="0">
+          <circle id="s1_ringc" cx="430" cy="380" r="70" fill="rgba(39,162,111,0.07)" stroke="#27A26F" stroke-width="8"/>
+        </g>
+        <!-- zzz -->
+        <g id="s1_zzz" fill="#8FC3AE" font-family="Pretendard" font-weight="800">
+          <text id="s1_z1" x="128" y="330" font-size="52">z</text>
+          <text id="s1_z2" x="176" y="292" font-size="40">z</text>
+          <text id="s1_z3" x="212" y="262" font-size="30">z</text>
+        </g>
+        <!-- breath guide text + counter -->
+        <g id="s1_breathTxt" opacity="0">
+          <text id="s1_btxt" x="430" y="240" text-anchor="middle" font-family="Pretendard" font-weight="700" font-size="46" fill="#1F8A5D">들이쉬고 —</text>
+        </g>
+        <g id="s1_cnt" opacity="0">
+          <circle cx="720" cy="220" r="56" fill="#27A26F"/>
+          <text id="s1_cntTx" x="720" y="240" text-anchor="middle" font-family="Pretendard" font-weight="800" font-size="56" fill="#fff">1</text>
+          <text x="720" y="310" text-anchor="middle" font-family="Pretendard" font-weight="600" font-size="34" fill="#679384">/ 3회</text>
+        </g>
+        <!-- sparkles for jamjam -->
+        <g id="s1_spark" opacity="0" fill="#FFB648">
+          <path id="s1_sp1" d="M 0 -16 L 4 -4 L 16 0 L 4 4 L 0 16 L -4 4 L -16 0 L -4 -4 Z" transform="translate(520 300)"/>
+          <path id="s1_sp2" d="M 0 -12 L 3 -3 L 12 0 L 3 3 L 0 12 L -3 3 L -12 0 L -3 -3 Z" transform="translate(360 300)"/>
+        </g>
+      </svg>
+    </div>
+    <div class="chips">
+      <div class="chip" id="s1c1"><span class="cnum" style="background:#27A26F">1</span><span class="ctxt"><b>손가락 잼잼</b><small>쥐었다 폈다, 가볍게 반복</small></span></div>
+      <div class="chip" id="s1c2"><span class="cnum" style="background:#27A26F">2</span><span class="ctxt"><b>손발목 돌리기</b><small>빙글빙글, 안팎으로 돌려요</small></span></div>
+      <div class="chip" id="s1c3"><span class="cnum" style="background:#27A26F">3</span><span class="ctxt"><b>심호흡 3회</b><small>코로 들이쉬고, 입으로 천천히</small></span></div>
+    </div>
+  </div>
+
+  <!-- ============ S2 STEP2 ============ -->
+  <div class="scene" id="s2">
+    <div class="shead">
+      <div class="steppill" style="background:#2C9E93">STEP 2</div>
+      <div class="skicker">몸을 길게, 허리는 동그랗게</div>
+      <div class="stitle">척추 및 관절 이완</div>
+    </div>
+    <div class="stage">
+      <svg viewBox="0 0 936 850" width="936" height="850">
+        <rect x="60" y="736" width="816" height="8" rx="4" fill="#E2EFE7"/>
+        <rect x="132" y="640" width="34" height="100" rx="12" fill="#D9C2A0"/>
+        <rect x="756" y="640" width="34" height="100" rx="12" fill="#D9C2A0"/>
+        <rect x="96" y="580" width="744" height="84" rx="26" fill="#E9D8BC"/>
+        <rect x="108" y="488" width="720" height="112" rx="32" fill="#FFFFFF" stroke="#E4EFE9" stroke-width="4"/>
+        <rect x="130" y="442" width="196" height="100" rx="36" fill="#FFE9C4" transform="rotate(-4 228 492)"/>
+
+        <!-- pose A: stretch -->
+        <g id="s2_poseA">
+          <g id="s2a_scale">
+            <g id="s2a_legB"><path d="M 610 442 L 768 436" stroke="#57997F" stroke-width="46" stroke-linecap="round" fill="none"/></g>
+            <g id="s2a_legF"><path d="M 600 462 L 770 458" stroke="#63A893" stroke-width="46" stroke-linecap="round" fill="none"/></g>
+            <g id="s2a_footB"><ellipse cx="800" cy="430" rx="34" ry="21" fill="#FFD9B9" transform="rotate(12 786 436)"/></g>
+            <g id="s2a_footF"><ellipse cx="804" cy="454" rx="34" ry="21" fill="#FFD9B9" transform="rotate(16 788 458)"/></g>
+            <rect x="296" y="402" width="280" height="100" rx="50" fill="#7FBFA9"/>
+            <rect x="520" y="406" width="170" height="94" rx="46" fill="#63A893"/>
+            <!-- arms overhead to the left -->
+            <g id="s2a_armB"><path d="M 348 424 Q 270 380 166 380" stroke="#6FB39C" stroke-width="40" stroke-linecap="round" fill="none"/>
+              <circle cx="158" cy="380" r="25" fill="#FFD9B9"/></g>
+            <g id="s2a_armF"><path d="M 336 446 Q 250 408 152 404" stroke="#7FBFA9" stroke-width="40" stroke-linecap="round" fill="none"/>
+              <circle cx="144" cy="404" r="25" fill="#FFD9B9"/></g>
+            <g id="s2_headA">
+              <circle cx="238" cy="452" r="74" fill="#FFD9B9"/>
+              <ellipse cx="234" cy="400" rx="66" ry="36" fill="#4A3B31"/>
+              <circle cx="174" cy="432" r="24" fill="#4A3B31"/>
+              <circle cx="292" cy="456" r="13" fill="#F5C79F"/>
+              <path d="M 206 452 q 10 -8 20 0" stroke="#3B3B3B" stroke-width="7" stroke-linecap="round" fill="none"/>
+              <path d="M 248 452 q 10 -8 20 0" stroke="#3B3B3B" stroke-width="7" stroke-linecap="round" fill="none"/>
+              <circle cx="202" cy="478" r="10" fill="#FFB9A0" opacity="0.65"/>
+              <circle cx="272" cy="478" r="10" fill="#FFB9A0" opacity="0.65"/>
+              <ellipse cx="240" cy="488" rx="10" ry="13" fill="#7A5A48"/>
+            </g>
+          </g>
+          <!-- stretch effect lines -->
+          <g id="s2_fx1" opacity="0" stroke="#2C9E93" stroke-width="8" stroke-linecap="round" fill="none">
+            <path d="M 96 330 l 34 18"/><path d="M 84 376 l 38 8"/><path d="M 852 386 l -36 14"/><path d="M 862 434 l -38 4"/>
+          </g>
+          <text id="s2_lbl1" x="468" y="270" text-anchor="middle" font-family="Pretendard" font-weight="800" font-size="52" fill="#2C9E93" opacity="0">쭉 ―</text>
+        </g>
+
+        <!-- pose B: knee hug -->
+        <g id="s2_poseB" opacity="0">
+          <g id="s2b_rock">
+            <!-- thighs up -->
+            <path d="M 600 452 L 512 312" stroke="#57997F" stroke-width="46" stroke-linecap="round" fill="none"/>
+            <path d="M 586 466 L 494 326" stroke="#63A893" stroke-width="46" stroke-linecap="round" fill="none"/>
+            <!-- shins folded -->
+            <path d="M 512 312 L 622 356" stroke="#57997F" stroke-width="44" stroke-linecap="round" fill="none"/>
+            <path d="M 494 326 L 608 372" stroke="#63A893" stroke-width="44" stroke-linecap="round" fill="none"/>
+            <ellipse cx="644" cy="366" rx="30" ry="20" fill="#FFD9B9" transform="rotate(30 644 366)"/>
+            <ellipse cx="630" cy="384" rx="30" ry="20" fill="#FFD9B9" transform="rotate(34 630 384)"/>
+            <!-- torso -->
+            <rect x="296" y="402" width="270" height="100" rx="50" fill="#7FBFA9"/>
+            <!-- arm wrapping knees -->
+            <path d="M 340 430 Q 430 300 520 330" stroke="#7FBFA9" stroke-width="40" stroke-linecap="round" fill="none"/>
+            <circle cx="524" cy="334" r="25" fill="#FFD9B9"/>
+            <g id="s2_headB">
+              <circle cx="238" cy="452" r="74" fill="#FFD9B9"/>
+              <ellipse cx="234" cy="400" rx="66" ry="36" fill="#4A3B31"/>
+              <circle cx="174" cy="432" r="24" fill="#4A3B31"/>
+              <circle cx="292" cy="456" r="13" fill="#F5C79F"/>
+              <path d="M 206 452 q 10 9 20 0" stroke="#3B3B3B" stroke-width="7" stroke-linecap="round" fill="none"/>
+              <path d="M 248 452 q 10 9 20 0" stroke="#3B3B3B" stroke-width="7" stroke-linecap="round" fill="none"/>
+              <circle cx="202" cy="478" r="10" fill="#FFB9A0" opacity="0.65"/>
+              <circle cx="272" cy="478" r="10" fill="#FFB9A0" opacity="0.65"/>
+              <path d="M 230 486 q 9 8 18 0" stroke="#3B3B3B" stroke-width="6" stroke-linecap="round" fill="none"/>
+            </g>
+          </g>
+          <text id="s2_lbl2" x="468" y="250" text-anchor="middle" font-family="Pretendard" font-weight="800" font-size="48" fill="#2C9E93" opacity="0">허리가 시원 ~</text>
+        </g>
+      </svg>
+    </div>
+    <div class="chips">
+      <div class="chip" id="s2c1"><span class="cnum" style="background:#2C9E93">1</span><span class="ctxt"><b>기지개 켜기</b><small>팔다리를 머리 위로 쭉 —</small></span></div>
+      <div class="chip" id="s2c2"><span class="cnum" style="background:#2C9E93">2</span><span class="ctxt"><b>무릎 안기</b><small>무릎을 가슴 쪽으로 부드럽게</small></span></div>
+    </div>
+  </div>
+
+  <!-- ============ S3 STEP3 ============ -->
+  <div class="scene" id="s3">
+    <div class="shead">
+      <div class="steppill" style="background:#E39A3B">STEP 3</div>
+      <div class="skicker">어지럼 예방, 서두르지 않아요</div>
+      <div class="stitle">단계적 일어나기</div>
+    </div>
+    <div class="stage">
+      <svg viewBox="0 0 936 850" width="936" height="850">
+        <rect x="60" y="736" width="816" height="8" rx="4" fill="#E2EFE7"/>
+        <rect x="132" y="640" width="34" height="100" rx="12" fill="#D9C2A0"/>
+        <rect x="700" y="640" width="34" height="100" rx="12" fill="#D9C2A0"/>
+        <rect x="96" y="580" width="688" height="84" rx="26" fill="#E9D8BC"/>
+        <rect x="108" y="488" width="664" height="112" rx="32" fill="#FFFFFF" stroke="#E4EFE9" stroke-width="4"/>
+        <rect x="130" y="442" width="186" height="100" rx="36" fill="#FFE9C4" transform="rotate(-4 223 492)"/>
+
+        <!-- pose A: rolled to side -->
+        <g id="s3_poseA">
+          <!-- bent legs forward -->
+          <path d="M 560 470 L 664 420" stroke="#57997F" stroke-width="46" stroke-linecap="round" fill="none"/>
+          <path d="M 664 420 L 744 476" stroke="#57997F" stroke-width="44" stroke-linecap="round" fill="none"/>
+          <path d="M 548 486 L 652 440" stroke="#63A893" stroke-width="46" stroke-linecap="round" fill="none"/>
+          <path d="M 652 440 L 730 496" stroke="#63A893" stroke-width="44" stroke-linecap="round" fill="none"/>
+          <ellipse cx="756" cy="486" rx="30" ry="20" fill="#FFD9B9" transform="rotate(50 756 486)"/>
+          <ellipse cx="742" cy="506" rx="30" ry="20" fill="#FFD9B9" transform="rotate(54 742 506)"/>
+          <rect x="290" y="410" width="280" height="96" rx="48" fill="#7FBFA9" transform="rotate(3 430 458)"/>
+          <!-- arm folded in front -->
+          <path d="M 344 452 Q 410 500 470 486" stroke="#7FBFA9" stroke-width="38" stroke-linecap="round" fill="none"/>
+          <circle cx="474" cy="484" r="23" fill="#FFD9B9"/>
+          <g id="s3_headA">
+            <circle cx="236" cy="452" r="72" fill="#FFD9B9"/>
+            <ellipse cx="224" cy="402" rx="64" ry="36" fill="#4A3B31"/>
+            <circle cx="170" cy="436" r="24" fill="#4A3B31"/>
+            <path d="M 212 456 q 10 9 20 0" stroke="#3B3B3B" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <path d="M 254 456 q 10 9 20 0" stroke="#3B3B3B" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <circle cx="208" cy="482" r="10" fill="#FFB9A0" opacity="0.65"/>
+            <path d="M 236 490 q 9 8 18 0" stroke="#3B3B3B" stroke-width="6" stroke-linecap="round" fill="none"/>
+          </g>
+          <!-- roll arrow -->
+          <g id="s3_rollArrow" opacity="0">
+            <path d="M 470 300 A 150 90 0 0 0 260 288" fill="none" stroke="#E39A3B" stroke-width="9" stroke-dasharray="20 16" stroke-linecap="round"/>
+            <path d="M 260 288 l 30 -18 M 260 288 l 34 12" stroke="#E39A3B" stroke-width="9" stroke-linecap="round" fill="none"/>
+          </g>
+        </g>
+
+        <!-- pose B: sitting on edge -->
+        <g id="s3_poseB" opacity="0">
+          <g id="s3b_g">
+            <!-- torso vertical -->
+            <rect x="656" y="264" width="100" height="230" rx="50" fill="#7FBFA9"/>
+            <!-- arm down, hand on mattress -->
+            <path d="M 682 320 L 664 480" stroke="#6FB39C" stroke-width="36" stroke-linecap="round" fill="none"/>
+            <circle cx="662" cy="488" r="22" fill="#FFD9B9"/>
+            <!-- legs down -->
+            <path d="M 706 470 L 748 500" stroke="#57997F" stroke-width="46" stroke-linecap="round" fill="none"/>
+            <path d="M 748 500 L 748 682" stroke="#57997F" stroke-width="44" stroke-linecap="round" fill="none"/>
+            <path d="M 690 486 L 716 516" stroke="#63A893" stroke-width="46" stroke-linecap="round" fill="none"/>
+            <path d="M 716 516 L 716 690" stroke="#63A893" stroke-width="44" stroke-linecap="round" fill="none"/>
+            <ellipse cx="766" cy="702" rx="34" ry="18" fill="#FFD9B9"/>
+            <ellipse cx="734" cy="712" rx="34" ry="18" fill="#FFD9B9"/>
+            <g id="s3_headB">
+              <circle cx="706" cy="210" r="64" fill="#FFD9B9"/>
+              <ellipse cx="706" cy="164" rx="58" ry="32" fill="#4A3B31"/>
+              <circle cx="650" cy="196" r="20" fill="#4A3B31"/>
+              <path d="M 682 214 q 9 8 18 0" stroke="#3B3B3B" stroke-width="6" stroke-linecap="round" fill="none"/>
+              <path d="M 718 214 q 9 8 18 0" stroke="#3B3B3B" stroke-width="6" stroke-linecap="round" fill="none"/>
+              <circle cx="678" cy="238" r="9" fill="#FFB9A0" opacity="0.65"/>
+              <circle cx="736" cy="238" r="9" fill="#FFB9A0" opacity="0.65"/>
+              <path d="M 700 244 q 8 7 16 0" stroke="#3B3B3B" stroke-width="6" stroke-linecap="round" fill="none"/>
+            </g>
+          </g>
+          <!-- rise arrow -->
+          <g id="s3_riseArrow" opacity="0">
+            <path d="M 420 420 A 160 160 0 0 1 588 250" fill="none" stroke="#E39A3B" stroke-width="9" stroke-dasharray="20 16" stroke-linecap="round"/>
+            <path d="M 588 250 l -34 -4 M 588 250 l -10 32" stroke="#E39A3B" stroke-width="9" stroke-linecap="round" fill="none"/>
+          </g>
+          <!-- clock chip -->
+          <g id="s3_clock" opacity="0">
+            <circle cx="240" cy="250" r="64" fill="#FFF6E3" stroke="#E39A3B" stroke-width="7"/>
+            <line id="s3_clockHand" x1="240" y1="250" x2="240" y2="206" stroke="#E39A3B" stroke-width="9" stroke-linecap="round"/>
+            <circle cx="240" cy="250" r="8" fill="#E39A3B"/>
+            <text x="240" y="368" text-anchor="middle" font-family="Pretendard" font-weight="700" font-size="38" fill="#C77F22">잠시 앉아 있기</text>
+          </g>
+        </g>
+
+        <!-- pose C: standing -->
+        <g id="s3_poseC" opacity="0">
+          <g id="s3c_g">
+            <rect x="806" y="292" width="96" height="216" rx="48" fill="#7FBFA9"/>
+            <path d="M 824 340 L 812 480" stroke="#6FB39C" stroke-width="34" stroke-linecap="round" fill="none"/>
+            <circle cx="810" cy="488" r="21" fill="#FFD9B9"/>
+            <path d="M 886 344 L 898 480" stroke="#6FB39C" stroke-width="34" stroke-linecap="round" fill="none"/>
+            <circle cx="900" cy="488" r="21" fill="#FFD9B9"/>
+            <path d="M 834 500 L 830 700" stroke="#57997F" stroke-width="44" stroke-linecap="round" fill="none"/>
+            <path d="M 874 500 L 878 700" stroke="#63A893" stroke-width="44" stroke-linecap="round" fill="none"/>
+            <ellipse cx="820" cy="716" rx="32" ry="17" fill="#FFD9B9"/>
+            <ellipse cx="890" cy="716" rx="32" ry="17" fill="#FFD9B9"/>
+            <g id="s3_headC">
+              <circle cx="854" cy="238" r="62" fill="#FFD9B9"/>
+              <ellipse cx="854" cy="194" rx="56" ry="31" fill="#4A3B31"/>
+              <circle cx="800" cy="224" r="19" fill="#4A3B31"/>
+              <path d="M 830 242 q 9 -8 18 0" stroke="#3B3B3B" stroke-width="6" stroke-linecap="round" fill="none"/>
+              <path d="M 866 242 q 9 -8 18 0" stroke="#3B3B3B" stroke-width="6" stroke-linecap="round" fill="none"/>
+              <circle cx="826" cy="266" r="9" fill="#FFB9A0" opacity="0.65"/>
+              <circle cx="884" cy="266" r="9" fill="#FFB9A0" opacity="0.65"/>
+              <ellipse cx="856" cy="272" rx="9" ry="12" fill="#7A5A48"/>
+            </g>
+            <g id="s3_stars" fill="#FFB648">
+              <path id="s3_st1" d="M 0 -14 L 3.5 -3.5 L 14 0 L 3.5 3.5 L 0 14 L -3.5 3.5 L -14 0 L -3.5 -3.5 Z" transform="translate(770 160)"/>
+              <path id="s3_st2" d="M 0 -11 L 3 -3 L 11 0 L 3 3 L 0 11 L -3 3 L -11 0 L -3 -3 Z" transform="translate(920 190)"/>
+            </g>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div class="chips">
+      <div class="chip" id="s3c1"><span class="cnum" style="background:#E39A3B">1</span><span class="ctxt"><b>옆으로 돌아눕기</b><small>몸을 옆으로 천천히 굴려요</small></span></div>
+      <div class="chip" id="s3c2"><span class="cnum" style="background:#E39A3B">2</span><span class="ctxt"><b>침대가에 걸터앉기</b><small>팔로 짚고 일어나 잠시 앉기</small></span></div>
+      <div class="chip" id="s3c3"><span class="cnum" style="background:#E39A3B">3</span><span class="ctxt"><b>천천히 일어서기</b><small>어지럽지 않게, 그다음 일어서요</small></span></div>
+    </div>
+  </div>
+
+  <!-- ============ S4 STEP4 ============ -->
+  <div class="scene" id="s4">
+    <div class="shead">
+      <div class="steppill" style="background:#5B8DD9">STEP 4</div>
+      <div class="skicker">마지막, 상쾌하게</div>
+      <div class="stitle">양치하기</div>
+    </div>
+    <div class="stage">
+      <svg viewBox="0 0 936 850" width="936" height="850">
+        <!-- mirror -->
+        <rect x="258" y="88" width="420" height="316" rx="30" fill="#EAF4FA" stroke="#D8E8F0" stroke-width="8"/>
+        <path d="M 330 356 L 470 152" stroke="#FFFFFF" stroke-width="30" stroke-linecap="round" opacity="0.75"/>
+        <path d="M 402 372 L 530 186" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round" opacity="0.75"/>
+        <!-- person front view -->
+        <g id="s4_person">
+          <rect x="380" y="562" width="176" height="190" rx="56" fill="#7FBFA9"/>
+          <circle cx="366" cy="470" r="20" fill="#F5C79F"/>
+          <circle cx="570" cy="470" r="20" fill="#F5C79F"/>
+          <circle cx="468" cy="466" r="100" fill="#FFD9B9"/>
+          <path d="M 372 442 Q 380 360 468 356 Q 556 360 564 442 Q 520 400 468 402 Q 416 400 372 442 Z" fill="#4A3B31"/>
+          <path d="M 424 460 q 12 -10 24 0" stroke="#3B3B3B" stroke-width="7" stroke-linecap="round" fill="none"/>
+          <path d="M 488 460 q 12 -10 24 0" stroke="#3B3B3B" stroke-width="7" stroke-linecap="round" fill="none"/>
+          <circle cx="408" cy="492" r="11" fill="#FFB9A0" opacity="0.65"/>
+          <circle cx="528" cy="492" r="11" fill="#FFB9A0" opacity="0.65"/>
+          <!-- left arm hanging -->
+          <path d="M 400 600 Q 372 660 378 716" stroke="#6FB39C" stroke-width="38" stroke-linecap="round" fill="none"/>
+          <!-- foam cloud -->
+          <g id="s4_foam">
+            <circle cx="440" cy="530" r="26" fill="#FFFFFF" stroke="#E3EEF2" stroke-width="5"/>
+            <circle cx="472" cy="540" r="30" fill="#FFFFFF" stroke="#E3EEF2" stroke-width="5"/>
+            <circle cx="504" cy="528" r="24" fill="#FFFFFF" stroke="#E3EEF2" stroke-width="5"/>
+            <circle cx="470" cy="518" r="24" fill="#FFFFFF"/>
+          </g>
+          <!-- brushing arm + toothbrush -->
+          <g id="s4_brushArm">
+            <path d="M 540 600 Q 600 560 560 522" stroke="#6FB39C" stroke-width="38" stroke-linecap="round" fill="none"/>
+            <g id="s4_brush">
+              <circle cx="548" cy="520" r="24" fill="#FFD9B9"/>
+              <rect x="446" y="512" width="110" height="16" rx="8" fill="#4A90D9"/>
+              <rect x="424" y="508" width="30" height="24" rx="8" fill="#FFFFFF" stroke="#D8E8F0" stroke-width="4"/>
+            </g>
+          </g>
+        </g>
+        <!-- sink in front of person -->
+        <path d="M 592 712 L 592 664 Q 592 644 570 644 L 546 644" stroke="#AFC8D6" stroke-width="15" stroke-linecap="round" fill="none"/>
+        <rect x="264" y="708" width="408" height="88" rx="40" fill="#FFFFFF" stroke="#E0EDF2" stroke-width="6"/>
+        <ellipse cx="468" cy="736" rx="150" ry="18" fill="#EAF4FA"/>
+        <rect x="430" y="796" width="76" height="44" rx="14" fill="#E7F1F5"/>
+        <!-- bubbles above everything -->
+        <g fill="#DFF0FA" stroke="#C6E2F2" stroke-width="4" opacity="0.9">
+          <circle id="s4_bb1" cx="0" cy="0" r="16"/>
+          <circle id="s4_bb2" cx="0" cy="0" r="12"/>
+          <circle id="s4_bb3" cx="0" cy="0" r="20"/>
+          <circle id="s4_bb4" cx="0" cy="0" r="10"/>
+        </g>
+        <!-- sparkles -->
+        <g id="s4_spark" opacity="0" fill="#FFD98A">
+          <path id="s4_sp1" d="M 0 -18 L 4.5 -4.5 L 18 0 L 4.5 4.5 L 0 18 L -4.5 4.5 L -18 0 L -4.5 -4.5 Z"/>
+          <path id="s4_sp2" d="M 0 -14 L 3.5 -3.5 L 14 0 L 3.5 3.5 L 0 14 L -3.5 3.5 L -14 0 L -3.5 -3.5 Z"/>
+          <path id="s4_sp3" d="M 0 -12 L 3 -3 L 12 0 L 3 3 L 0 12 L -3 3 L -12 0 L -3 -3 Z"/>
+        </g>
+      </svg>
+    </div>
+    <div class="chips">
+      <div class="chip" id="s4c1"><span class="cnum" style="background:#5B8DD9">4</span><span class="ctxt"><b>양치하기</b><small>입안까지 개운하게, 하루 시작!</small></span></div>
+    </div>
+  </div>
+
+  <!-- ============ S5 OUTRO ============ -->
+  <div class="scene" id="s5">
+    <div id="o_title">기상 루틴, 딱 1분!</div>
+    <div id="o_sub">매일 아침 이 순서만 기억하세요</div>
+    <div id="o_card">
+      <div class="orow" id="or1">
+        <div class="n" style="background:#27A26F">1</div>
+        <div class="tx"><b>누운 채 깨우기</b><small>잼잼 · 손발목 돌리기 · 심호흡 3회</small></div>
+        <svg class="chk" viewBox="0 0 76 76"><circle cx="38" cy="38" r="34" fill="#EAF6EF"/><path id="ock1" d="M 22 39 L 34 51 L 56 27" fill="none" stroke="#27A26F" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
+      </div>
+      <div class="orow" id="or2">
+        <div class="n" style="background:#2C9E93">2</div>
+        <div class="tx"><b>척추 및 관절 이완</b><small>기지개 켜기 · 무릎 안기</small></div>
+        <svg class="chk" viewBox="0 0 76 76"><circle cx="38" cy="38" r="34" fill="#EAF6EF"/><path id="ock2" d="M 22 39 L 34 51 L 56 27" fill="none" stroke="#27A26F" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
+      </div>
+      <div class="orow" id="or3">
+        <div class="n" style="background:#E39A3B">3</div>
+        <div class="tx"><b>단계적 일어나기</b><small>옆으로 → 걸터앉기 → 천천히 일어서기</small></div>
+        <svg class="chk" viewBox="0 0 76 76"><circle cx="38" cy="38" r="34" fill="#EAF6EF"/><path id="ock3" d="M 22 39 L 34 51 L 56 27" fill="none" stroke="#27A26F" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
+      </div>
+      <div class="orow" id="or4">
+        <div class="n" style="background:#5B8DD9">4</div>
+        <div class="tx"><b>양치하기</b><small>상쾌한 마무리</small></div>
+        <svg class="chk" viewBox="0 0 76 76"><circle cx="38" cy="38" r="34" fill="#EAF6EF"/><path id="ock4" d="M 22 39 L 34 51 L 56 27" fill="none" stroke="#27A26F" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
+      </div>
+    </div>
+    <div id="o_msg">몸이 가벼워지는 아침 습관</div>
+    <div id="o_msg2">내일 아침, 바로 시작해 보세요</div>
+    <svg id="o_confetti" width="1080" height="1920" style="position:absolute;inset:0"></svg>
+  </div>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud">
+    <div id="hudpill">01 기상 루틴 · 1분</div>
+    <div id="prog">
+      <div class="pnode"><div class="pcirc" id="pc1"><span id="pn1">1</span><svg viewBox="0 0 86 86" id="pk1" style="opacity:0"><path d="M 26 44 L 38 56 L 62 30" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="plabel" id="pl1">깨우기</div></div>
+      <div class="pnode"><div class="pline"><div class="pfill" id="pf2"></div></div><div class="pcirc" id="pc2"><span id="pn2">2</span><svg viewBox="0 0 86 86" id="pk2" style="opacity:0"><path d="M 26 44 L 38 56 L 62 30" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="plabel" id="pl2">이완</div></div>
+      <div class="pnode"><div class="pline"><div class="pfill" id="pf3"></div></div><div class="pcirc" id="pc3"><span id="pn3">3</span><svg viewBox="0 0 86 86" id="pk3" style="opacity:0"><path d="M 26 44 L 38 56 L 62 30" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="plabel" id="pl3">일어나기</div></div>
+      <div class="pnode"><div class="pline"><div class="pfill" id="pf4"></div></div><div class="pcirc" id="pc4"><span id="pn4">4</span><svg viewBox="0 0 86 86" id="pk4" style="opacity:0"><path d="M 26 44 L 38 56 L 62 30" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="plabel" id="pl4">양치</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const c01=v=>clamp(v,0,1);
+const rng=(t,a,d)=>c01((t-a)/d);                    // linear 0..1 over [a,a+d]
+const eio=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;     // easeInOutQuad
+const eo=p=>1-Math.pow(1-p,3);                      // easeOutCubic
+const ei=p=>p*p*p;
+const back=p=>{const c=1.70158*1.1;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2);};
+const tri=p=>p<.5?p*2:2-p*2;                        // 0→1→0
+const TAU=Math.PI*2;
+
+function css(el,o){ if(o.o!==undefined) el.style.opacity=o.o;
+  const x=o.x||0,y=o.y||0,r=o.r||0,s=o.s===undefined?1:o.s;
+  el.style.transform=`translate(${x}px,${y}px) rotate(${r}deg) scale(${o.sx===undefined?s:o.sx},${o.sy===undefined?s:o.sy})`;}
+function G(el,o){ if(o.o!==undefined) el.setAttribute('opacity',o.o);
+  const x=o.x||0,y=o.y||0,r=o.r||0,px=o.px||0,py=o.py||0,s=o.s===undefined?1:o.s;
+  el.setAttribute('transform',`translate(${x} ${y}) translate(${px} ${py}) rotate(${r}) scale(${o.sx===undefined?s:o.sx} ${o.sy===undefined?s:o.sy}) translate(${-px} ${-py})`);}
+
+/* ---- build sun rays ---- */
+(function(){ const g=$('i_raysg'); let d='';
+  for(let i=0;i<12;i++){ const a=i*TAU/12; const r1=248,r2=292;
+    d+=`M ${Math.cos(a)*r1} ${Math.sin(a)*r1} L ${Math.cos(a)*r2} ${Math.sin(a)*r2} `; }
+  const p=document.createElementNS('http://www.w3.org/2000/svg','path'); p.setAttribute('d',d); g.appendChild(p);})();
+
+/* ---- build finger fans for S1 hands ---- */
+function buildFingers(gid,cx,cy,baseAng){ const g=$(gid);
+  for(let i=-2;i<=2;i++){ const a=(baseAng+i*24)*Math.PI/180;
+    const l=document.createElementNS('http://www.w3.org/2000/svg','line');
+    l.setAttribute('x1',cx+Math.cos(a)*16); l.setAttribute('y1',cy+Math.sin(a)*16);
+    l.setAttribute('x2',cx+Math.cos(a)*44); l.setAttribute('y2',cy+Math.sin(a)*44);
+    g.appendChild(l); } }
+buildFingers('s1_fingB',436,344,-104);
+buildFingers('s1_fingF',430,376,-52);
+
+/* ---- confetti pieces ---- */
+const CONF=[];
+(function(){ const svg=$('o_confetti');
+  const cols=['#27A26F','#FFB648','#2C9E93','#5B8DD9','#FF8A70'];
+  const N=14;
+  for(let i=0;i<N;i++){ const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
+    r.setAttribute('width',18); r.setAttribute('height',26); r.setAttribute('rx',5);
+    r.setAttribute('fill',cols[i%cols.length]); svg.appendChild(r);
+    CONF.push({el:r, ang:(i/N)*TAU + (i%2? .21:.0), spd:340+((i*97)%160), rot:(i*53)%360}); } })();
+
+/* ===================== TIMELINE ===================== */
+const SC=[ [0,5],[5,19],[19,31],[31,45],[45,52],[52,58] ];   // scene [start,end]
+const DUR=58;
+
+function sceneOpacity(t,i){
+  const [a,b]=SC[i];
+  const fin = i===0 ? (t<0?0:1) : eio(rng(t,a-.22,.5));
+  const fout = i===SC.length-1 ? 1 : 1-eio(rng(t,b-.28,.5));
+  return Math.min(fin,fout);
+}
+
+/* master */
+window.seek = function(t){
+  t=clamp(t,0,DUR);
+
+  /* bg blobs drift */
+  G($('bgb1'),{x:14*Math.sin(t*TAU/19), y:10*Math.cos(t*TAU/23)});
+  G($('bgb2'),{x:-16*Math.sin(t*TAU/26), y:12*Math.sin(t*TAU/21)});
+  G($('bgb3'),{x:10*Math.cos(t*TAU/24), y:-12*Math.sin(t*TAU/27)});
+
+  for(let i=0;i<6;i++){ const el=$('s'+i); const o=sceneOpacity(t,i);
+    el.style.opacity=o; el.style.visibility=o<=0.001?'hidden':'visible'; }
+
+  s0(t); s1(t); s2(t); s3(t); s4(t); s5(t); hud(t);
+};
+
+/* ---------------- S0 intro ---------------- */
+function s0(t){ if(t>SC[0][1]+1) return;
+  const sunUp=eo(rng(t,.15,1.3));
+  css($('i_sun'),{y:(1-sunUp)*260, o:sunUp});
+  G($('i_sunrays'),{r:t*8, px:0, py:0, o:.45+.2*Math.sin(t*TAU/3)});
+  const numIn=eo(rng(t,.5,.6));
+  css($('i_num'),{o:numIn, y:(1-numIn)*-40});
+  const tIn=eo(rng(t,.75,.7));
+  css($('i_title'),{o:tIn, y:(1-tIn)*60});
+  const bIn=rng(t,1.5,.55);
+  $('i_badge').style.transform=`translateX(-50%) scale(${bIn>0?back(bIn):0})`;
+  $('i_badge').style.opacity=c01(bIn*2);
+  const sIn=eo(rng(t,2.1,.6));
+  css($('i_sub'),{o:sIn, y:(1-sIn)*30});
+  for(let k=0;k<4;k++){ const p=rng(t,2.6+k*.28,.5);
+    css($('ist'+(k+1)),{o:c01(p*2.2), y:(1-eo(p))*46, s:.9+.1*(p>0?back(p):0)}); }
+  const hIn=eo(rng(t,3.9,.6));
+  css($('i_hint'),{o:hIn*(0.75+0.25*Math.sin(t*TAU/1.8)), y:(1-hIn)*20});
+}
+
+/* ---------------- chips helper ---------------- */
+function chip(el,t,tOn,activeFrom,activeTo,color,tGlobal){
+  const p=rng(t,tOn,.5);
+  const active = t>=activeFrom && t<activeTo;
+  el.style.opacity = c01(p*2.5) * (active?1:.62);
+  const pop = p>0? back(p):0;
+  el.style.transform = `translateX(${(1-eo(p))*60}px) scale(${.94+.06*pop + (active? .02*Math.sin(tGlobal*TAU/1.3):0) })`;
+  el.style.borderColor = active? color : 'transparent';
+}
+
+/* ---------------- S1 ---------------- */
+function s1(t){ const [A,B]=SC[1]; if(t<A-.6||t>B+1) return; const T=t-A;
+  /* enter */
+  const st=$('s1').querySelector('.stage'); const eIn=eo(rng(T,0,.6));
+  css(st,{y:(1-eIn)*70});
+  const hd=$('s1').querySelector('.shead'); css(hd,{y:(1-eIn)*-30});
+
+  /* idle chest breathing */
+  G($('s1_chest'),{px:430,py:452, sy:1+0.018*Math.sin(T*TAU/2.6)});
+
+  /* zzz fade out */
+  const zo=1-rng(T,.4,1.0);
+  G($('s1_zzz'),{o:zo});
+  G($('s1_z1'),{y:-6*T}); G($('s1_z2'),{y:-9*T}); G($('s1_z3'),{y:-12*T});
+
+  /* phase windows */
+  const P1=[1.0,4.3], P2=[4.7,8.0], P3=[8.6,13.4];
+
+  /* — phase 1: jamjam — */
+  let open=1;
+  if(T<P1[0]) open=.6;
+  else if(T<=P1[1]){ const cyc=(T-P1[0])/.75, ph=cyc-Math.floor(cyc);
+    open = ph<.5 ? eio(ph/.5) : 1-eio((ph-.5)/.5); }
+  else open=.85;
+  G($('s1_fingB'),{px:436,py:344, s:.2+.8*open});
+  G($('s1_fingF'),{px:430,py:376, s:.2+.8*open});
+  G($('s1_palmB'),{px:436,py:344, s:1+.14*(1-open)});
+  G($('s1_palmF'),{px:430,py:376, s:1+.14*(1-open)});
+  const sparkOn = T>=P1[0]&&T<=P1[1] ? .55+.45*Math.sin((T-P1[0])*TAU/.75) : 0;
+  G($('s1_spark'),{o:c01(sparkOn)*rng(T,P1[0],.3)*(1-rng(T,P1[1]-.2,.4))});
+  G($('s1_sp1'),{x:520,y:296, r:T*90, s:.8+.3*open});
+  G($('s1_sp2'),{x:352,y:302, r:-T*70, s:.7+.3*open});
+
+  /* — phase 2: wrist/ankle circles — */
+  const p2on = rng(T,P2[0]-.25,.35)*(1-rng(T,P2[1],.4));
+  G($('s1_wrRing'),{o:p2on*.95, r:(T-P2[0])*140, px:432, py:360});
+  G($('s1_ankRing'),{o:p2on*.95, r:(T-P2[0])*140, px:788, py:440});
+  let wob=0, hx=0, hy=0;
+  if(T>=P2[0]&&T<=P2[1]){ const a=(T-P2[0])*TAU/1.15;
+    wob=16*Math.sin(a); hx=9*Math.cos(a); hy=8*Math.sin(a); }
+  G($('s1_footB'),{px:776,py:438, r:wob});
+  G($('s1_footF'),{px:778,py:460, r:wob});
+  G($('s1_handB'),{x:hx,y:hy});
+  G($('s1_handF'),{x:hx*.8,y:hy*.8});
+
+  /* — phase 3: deep breath ×3 — */
+  const p3vis = rng(T,P3[0]-.3,.35)*(1-rng(T,P3[1]+.1,.5));
+  let br=0, count=1, inhale=true;
+  if(T>=P3[0]&&T<=P3[1]){ const c=(T-P3[0])/1.6; const i=Math.floor(c), ph=c-i;
+    count=Math.min(3,i+1);
+    if(ph<.44){ br=eio(ph/.44); inhale=true; }
+    else if(ph<.56){ br=1; inhale=true; }
+    else { br=1-eio((ph-.56)/.44); inhale=false; }
+  } else if(T>P3[1]) count=3;
+  G($('s1_ring'),{o:p3vis*(.35+.6*br)});
+  if(T>=P3[0]-0.001){ G($('s1_chest'),{px:430,py:452, sy:1+0.055*br, sx:1+0.02*br}); }
+  G($('s1_ringc'),{px:430,py:380, s:.62+.75*br});
+  G($('s1_breathTxt'),{o:p3vis});
+  $('s1_btxt').textContent = inhale? '들이쉬고 —' : '후 — 내쉬고';
+  $('s1_btxt').setAttribute('fill', inhale? '#1F8A5D' : '#2C7DA0');
+  G($('s1_cnt'),{o:p3vis});
+  $('s1_cntTx').textContent = count;
+
+  /* chips */
+  chip($('s1c1'),T,.55,P1[0]-.3,P2[0]-.2,'#27A26F',t);
+  chip($('s1c2'),T,4.2,P2[0]-.2,P3[0]-.3,'#27A26F',t);
+  chip($('s1c3'),T,7.9,P3[0]-.3,99,'#27A26F',t);
+}
+
+/* ---------------- S2 ---------------- */
+function s2(t){ const [A,B]=SC[2]; if(t<A-.6||t>B+1) return; const T=t-A;
+  const st=$('s2').querySelector('.stage'); const eIn=eo(rng(T,0,.6));
+  css(st,{y:(1-eIn)*70});
+  css($('s2').querySelector('.shead'),{y:(1-eIn)*-30});
+
+  const SW=[1.0,5.4];          // stretch window
+  const HB=[6.1,11.3];         // hug window
+  /* crossfade poses */
+  const aOut=1-eio(rng(T,5.45,.6));
+  const bIn=eio(rng(T,5.7,.6));
+  G($('s2_poseA'),{o:aOut});
+  G($('s2_poseB'),{o:bIn});
+
+  /* stretch: two cycles */
+  let amt=0;
+  if(T>=SW[0]&&T<=SW[1]){ const c=(T-SW[0])/2.2, ph=c-Math.floor(c); amt=eio(tri(ph)); }
+  G($('s2a_scale'),{px:460,py:452, sx:1+.05*amt, sy:1-.012*amt});
+  G($('s2a_armB'),{x:-10*amt}); G($('s2a_armF'),{x:-12*amt});
+  G($('s2a_footB'),{px:786,py:436, r:8*amt}); G($('s2a_footF'),{px:788,py:458, r:8*amt});
+  G($('s2_fx1'),{o:c01(amt*1.4-.25)});
+  G($('s2_lbl1'),{o:c01(amt*1.5-.2), s:.9+.15*amt, px:468, py:260});
+
+  /* knee hug rock */
+  let rock=0, pull=1;
+  if(T>=HB[0]&&T<=HB[1]) rock=4.5*Math.sin((T-HB[0])*TAU/1.7);
+  G($('s2b_rock'),{px:470,py:470, r:rock});
+  const l2=rng(T,HB[0]+.4,.5)*(1-rng(T,HB[1],.5));
+  G($('s2_lbl2'),{o:l2, px:468,py:236, s:.92+.08*l2});
+
+  chip($('s2c1'),T,.55,SW[0]-.3,5.6,'#2C9E93',t);
+  chip($('s2c2'),T,5.3,5.6,99,'#2C9E93',t);
+}
+
+/* ---------------- S3 ---------------- */
+function s3(t){ const [A,B]=SC[3]; if(t<A-.6||t>B+1) return; const T=t-A;
+  const st=$('s3').querySelector('.stage'); const eIn=eo(rng(T,0,.6));
+  css(st,{y:(1-eIn)*70});
+  css($('s3').querySelector('.shead'),{y:(1-eIn)*-30});
+
+  /* phase windows: A roll 0.8–5.0 / B sit 5.0–10.6 / C stand 10.6–13.6 */
+  const aO = 1-eio(rng(T,4.75,.55));
+  const bI = eio(rng(T,5.0,.55)), bO = 1-eio(rng(T,10.35,.55));
+  const cI = eio(rng(T,10.6,.55));
+  G($('s3_poseA'),{o:aO});
+  G($('s3_poseB'),{o:Math.min(bI,bO)});
+  G($('s3_poseC'),{o:cI});
+
+  /* pose A gentle roll wobble + arrow */
+  const rollP = rng(T,1.4,3.0);
+  G($('s3_rollArrow'),{o:rng(T,1.2,.4)*(1-rng(T,4.4,.4))});
+  const wob = Math.sin(T*TAU/2.4)*2;
+  // subtle rocking of side pose
+  G($('s3_headA'),{px:236,py:452, r:wob});
+
+  /* pose B: rise-in + arrow + clock */
+  G($('s3b_g'),{y:(1-bI)*46});
+  G($('s3_riseArrow'),{o:rng(T,5.6,.4)*(1-rng(T,7.6,.5))});
+  const ckOn=rng(T,7.9,.4)*(1-rng(T,10.3,.4));
+  G($('s3_clock'),{o:ckOn});
+  const hAng = c01((T-8.0)/2.2)*360*1.0;
+  $('s3_clockHand').setAttribute('transform',`rotate(${hAng} 240 250)`);
+  /* small settle bounce of sitting body */
+  G($('s3_headB'),{px:706,py:210, r:2.4*Math.sin(T*TAU/2.1)});
+
+  /* pose C: stand up rise + stars */
+  G($('s3c_g'),{y:(1-cI)*70});
+  const stT=rng(T,11.1,.5);
+  G($('s3_stars'),{o:stT*(1-rng(T,13.6,.5))});
+  G($('s3_st1'),{x:756,y:170, r:T*60, s:.8+.3*Math.sin(T*TAU/1.1)});
+  G($('s3_st2'),{x:916,y:200, r:-T*50, s:.8+.3*Math.cos(T*TAU/1.3)});
+
+  chip($('s3c1'),T,.55,.8,5.0,'#E39A3B',t);
+  chip($('s3c2'),T,4.7,5.0,10.6,'#E39A3B',t);
+  chip($('s3c3'),T,10.3,10.6,99,'#E39A3B',t);
+}
+
+/* ---------------- S4 ---------------- */
+function s4(t){ const [A,B]=SC[4]; if(t<A-.6||t>B+1) return; const T=t-A;
+  const st=$('s4').querySelector('.stage'); const eIn=eo(rng(T,0,.6));
+  css(st,{y:(1-eIn)*70});
+  css($('s4').querySelector('.shead'),{y:(1-eIn)*-30});
+
+  const BW=[0.9,5.4];
+  let bx=0, on=T>=BW[0]&&T<=BW[1];
+  if(on) bx=20*Math.sin((T-BW[0])*TAU/0.42);
+  G($('s4_brush'),{x:bx});
+  G($('s4_foam'),{px:470,py:530, s:1+(on? .05*Math.sin((T-BW[0])*TAU/0.21):0)});
+  /* head bob */
+  G($('s4_person'),{y:2.5*Math.sin(T*TAU/1.1)});
+
+  /* bubbles rising (loop) */
+  const BB=[[0,'s4_bb1'],[.32,'s4_bb2'],[.55,'s4_bb3'],[.8,'s4_bb4']];
+  for(const [off,id] of BB){ let o=0,x=0,y=0;
+    if(T>=BW[0]&&T<=BW[1]+1){ const p=((T-BW[0])*.42+off)%1;
+      x=548+36*Math.sin((p*5.5+off*9)); y=516-330*p; o=Math.sin(Math.PI*p)*.9; }
+    const el=$(id); el.setAttribute('cx',x); el.setAttribute('cy',y); el.setAttribute('opacity',o); }
+
+  /* sparkles at end */
+  const sp=rng(T,4.9,.45)*(1-rng(T,6.6,.5));
+  G($('s4_spark'),{o:sp});
+  G($('s4_sp1'),{x:330,y:430, r:T*80, s:.7+.4*sp});
+  G($('s4_sp2'),{x:612,y:430, r:-T*66, s:.7+.4*sp});
+  G($('s4_sp3'),{x:470,y:368, r:T*40, s:.6+.5*sp});
+
+  chip($('s4c1'),T,.55,BW[0]-.2,99,'#5B8DD9',t);
+}
+
+/* ---------------- S5 outro ---------------- */
+function s5(t){ const [A,B]=SC[5]; if(t<A-.6||t>B+1) return; const T=t-A;
+  const tIn=eo(rng(T,.15,.6));
+  css($('o_title'),{o:tIn, y:(1-tIn)*-40});
+  const sIn=eo(rng(T,.4,.6));
+  css($('o_sub'),{o:sIn, y:(1-sIn)*-20});
+  const cIn=eo(rng(T,.35,.6));
+  css($('o_card'),{o:cIn, y:(1-cIn)*60});
+  const rows=[['or1','ock1',.7],['or2','ock2',1.35],['or3','ock3',2.0],['or4','ock4',2.65]];
+  for(const [rid,cid,tt] of rows){ const p=rng(T,tt,.5);
+    css($(rid),{o:c01(p*2.2), x:(1-eo(p))*-50});
+    $(cid).style.strokeDashoffset = 1-eo(rng(T,tt+.35,.45)); }
+  const mIn=rng(T,3.6,.5);
+  css($('o_msg'),{o:c01(mIn*2), s:mIn>0?back(mIn):0});
+  const m2=eo(rng(T,4.15,.5));
+  css($('o_msg2'),{o:m2, y:(1-m2)*20});
+  /* confetti burst from msg */
+  const cb=rng(T,3.75,1.6);
+  for(const c of CONF){ const d=eo(cb)*c.spd;
+    const x=540+Math.cos(c.ang)*d*1.15, y=1385+Math.sin(c.ang)*d*.75 + ei(cb)*160;
+    c.el.setAttribute('transform',`translate(${x} ${y}) rotate(${c.rot + cb*260})`);
+    c.el.setAttribute('opacity', cb<=0?0: c01(1.6-cb*1.6)); }
+}
+
+/* ---------------- HUD ---------------- */
+function hud(t){
+  const on=eio(rng(t,5.05,.7)) ;
+  $('hud').style.opacity=on;
+  const stepColors=['#27A26F','#2C9E93','#E39A3B','#5B8DD9'];
+  let act = t<SC[1][1]?0 : t<SC[2][1]?1 : t<SC[3][1]?2 : t<SC[4][1]?3 : 4;
+  for(let i=0;i<4;i++){
+    const c=$('pc'+(i+1)), n=$('pn'+(i+1)), k=$('pk'+(i+1)), lb=$('pl'+(i+1));
+    const done = i<act, active = i===act;
+    if(done){ c.style.background='#27A26F'; c.style.borderColor='#27A26F'; n.style.opacity=0; k.style.opacity=1; lb.style.color='#3D6B5C'; c.style.transform='scale(1)'; }
+    else if(active){ c.style.background='#fff'; c.style.borderColor=stepColors[i]; n.style.opacity=1; n.style.color=stepColors[i]; k.style.opacity=0;
+      lb.style.color='#294B41'; c.style.transform=`scale(${1+.05*Math.sin(t*TAU/1.4)})`; }
+    else { c.style.background='#fff'; c.style.borderColor='#CBDFD5'; n.style.opacity=1; n.style.color='#9DB4AA'; k.style.opacity=0; lb.style.color='#7D9C90'; c.style.transform='scale(1)'; }
+    if(i>0){ const f=$('pf'+(i+1));
+      const segStart=SC[i][0], segEnd=SC[i][1];
+      const w = (i-1)<act? 1 : (i-1)===act? c01((t-segStart)/(segEnd-segStart)) : 0;
+      f.style.width=(w*100)+'%'; }
+  }
+}
+
+/* preview mode: ?play=1 */
+seek(0);
+if(location.search.includes('play')){
+  const t0=performance.now();
+  (function loop(){ const t=((performance.now()-t0)/1000)%DUR; seek(t); requestAnimationFrame(loop); })();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "wake-up-routine-video",
+  "private": true,
+  "version": "1.0.0",
+  "description": "기상 루틴 1분 — 세로형(1080x1920) 강의 애니메이션 렌더러",
+  "type": "module",
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "playwright-core": "^1.49.0"
+  }
+}
