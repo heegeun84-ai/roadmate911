@@ -7,7 +7,7 @@
 //   node render.mjs --ffmpeg /path/to/ffmpeg
 import { chromium } from 'playwright';
 import { spawn, execSync } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, existsSync, renameSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -60,6 +60,16 @@ if (preview) {
   }
   enc.stdin.end();
   await new Promise((res, rej) => enc.on('close', (c) => (c === 0 ? res() : rej(new Error('ffmpeg exit ' + c)))));
+  // mux the soundtrack in, if it has been generated (audio/make_audio.py)
+  const wav = join(HERE, 'audio', 'audio.wav');
+  if (existsSync(wav)) {
+    const tmp = out.replace(/\.mp4$/, '.tmp.mp4');
+    execSync([ffmpeg, '-y', '-i', JSON.stringify(out), '-i', JSON.stringify(wav),
+      '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest',
+      '-movflags', '+faststart', JSON.stringify(tmp)].join(' '), { stdio: 'ignore' });
+    renameSync(tmp, out);
+    console.log('muxed audio from', wav);
+  }
   console.log('wrote', out);
 }
 await browser.close();
