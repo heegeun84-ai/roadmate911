@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0F2B4C">
+<meta name="robots" content="noindex">
+<title>MDRT 노미네이팅 보드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F2F4F8; --card:#FFFFFF; --card-2:#F7F9FC; --card-3:#EEF2F7;
+    --line:#E3E8EF; --line-2:#D3DAE4;
+    --navy:#0F2B4C; --navy-2:#173C67; --navy-3:#1E4A7A; --navy-soft:#E8EFF7;
+    --gold:#B08A3C; --gold-2:#D9BC7A; --gold-soft:#F7EFDD;
+    --ink:#141922; --sub:#49556A; --mut:#8A94A5;
+    --blue:#2a78d6; --ok:#0ca30c; --ok-text:#006300; --warn:#B45309; --warn-soft:#FDF3E2; --danger:#d03b3b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{font-family:'Noto Sans KR',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);min-height:100dvh;-webkit-font-smoothing:antialiased;font-size:16px;line-height:1.6;}
+  .wrap{max-width:640px;margin:0 auto;min-height:100dvh;background:var(--bg);position:relative;box-shadow:0 0 40px rgba(15,43,76,.06);}
+  button{font-family:inherit;cursor:pointer;color:inherit;background:none;border:none;font-size:inherit;}
+  input,textarea,select{font-family:inherit;font-size:16px;color:var(--ink);}
+  .hidden{display:none!important;}
+  ::selection{background:var(--navy);color:#fff;}
+
+  .eyebrow{font-family:'Poppins';font-size:11px;letter-spacing:.3em;font-weight:600;color:var(--gold-2);text-transform:uppercase;}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:13px;padding:15px 18px;font-weight:700;font-size:16px;color:#fff;background:linear-gradient(135deg,var(--navy-3),var(--navy));box-shadow:0 12px 24px -14px rgba(15,43,76,.55);transition:transform .13s ease;width:100%;border:none;}
+  .btn:active{transform:translateY(1px) scale(.995);}
+  .btn.ghost{background:var(--card);border:1px solid var(--line-2);box-shadow:none;color:var(--ink);}
+  .btn.sm{padding:10px 14px;font-size:14px;border-radius:11px;width:auto;}
+  .btn.gold{background:linear-gradient(135deg,#C9A55C,var(--gold));box-shadow:0 12px 24px -14px rgba(176,138,60,.6);}
+  .btn.danger{background:var(--card);border:1px solid #EBC8C8;color:var(--danger);box-shadow:none;}
+  .btn:disabled{opacity:.45;cursor:default;}
+  .field{width:100%;background:var(--card);border:1px solid var(--line-2);border-radius:12px;padding:13px 14px;outline:none;transition:border .15s;}
+  .field:focus{border-color:var(--navy-3);}
+  textarea.field{resize:vertical;min-height:84px;line-height:1.6;}
+  .lbl{font-size:13px;color:var(--sub);margin:14px 0 6px;font-weight:700;}
+  .lbl:first-child{margin-top:0;}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;font-size:13px;font-weight:600;background:var(--card-2);border:1px solid var(--line);color:var(--sub);}
+  .empty{text-align:center;color:var(--mut);font-size:14px;padding:40px 20px;line-height:1.8;}
+  .empty .em{font-size:32px;display:block;margin-bottom:8px;opacity:.75;}
+  .muted{color:var(--mut);} .small{font-size:13px;}
+
+  /* ---------- gate ---------- */
+  .gate{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:36px 26px;background:
+    radial-gradient(120% 40% at 50% -4%,rgba(30,74,122,.35),transparent 60%), var(--navy);color:#fff;}
+  .gate .eyebrow{margin-bottom:14px;}
+  .gate h1{font-size:27px;font-weight:900;line-height:1.35;margin-bottom:10px;}
+  .gate p{color:#B9C6D6;font-size:15px;margin-bottom:26px;}
+  .gate .field{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.22);color:#fff;margin-bottom:12px;}
+  .gate .field::placeholder{color:#8FA2B8;}
+  .gate .btn{background:linear-gradient(135deg,#C9A55C,var(--gold));}
+  .gate-seal{width:64px;height:64px;border-radius:50%;border:2px solid var(--gold-2);display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:22px;background:rgba(217,188,122,.08);}
+  .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px;}
+  .mcell{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:13px;padding:15px 12px;text-align:center;font-weight:700;transition:background .13s;}
+  .mcell:active{background:rgba(217,188,122,.22);}
+  .mcell .small{display:block;color:#9FB0C4;font-weight:500;margin-top:2px;}
+
+  /* ---------- header ---------- */
+  .hero{background:linear-gradient(150deg,var(--navy-2) 0%,var(--navy) 62%),var(--navy);color:#fff;padding:20px 20px 18px;border-radius:0 0 22px 22px;position:relative;}
+  .hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+  .hero h1{font-size:23px;font-weight:900;line-height:1.3;margin-top:6px;}
+  .hero .sub{color:#AEBDCF;font-size:13.5px;margin-top:3px;}
+  .icobtn{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:17px;flex:0 0 auto;}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px;}
+  .hchip{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:99px;font-size:13px;font-weight:700;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#DDE6EF;}
+  .hchip.gold{background:rgba(217,188,122,.14);border-color:rgba(217,188,122,.45);color:var(--gold-2);}
+  .modechip{margin:10px 18px 0;padding:9px 13px;border-radius:11px;background:var(--warn-soft);border:1px solid #F0DFC0;color:var(--warn);font-size:13px;font-weight:600;display:flex;gap:8px;align-items:center;}
+
+  /* ---------- layout ---------- */
+  main{padding:16px 16px 110px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(15,43,76,.04);}
+  .card h2{font-size:16.5px;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+  .card h2 .rt{margin-left:auto;font-size:13px;font-weight:600;color:var(--mut);}
+  .notice-card{background:linear-gradient(135deg,#FBF7EE,#FDFBF5);border-color:#EDE1C6;}
+  .info-band{display:flex;gap:10px;align-items:flex-start;background:var(--navy-soft);border:1px solid #D6E2F0;border-radius:14px;padding:12px 15px;margin-bottom:14px;font-size:13.5px;color:var(--navy-2);line-height:1.55;}
+  .warn-band{display:flex;gap:10px;align-items:flex-start;background:var(--warn-soft);border:1px solid #F0DFC0;border-radius:14px;padding:12px 15px;margin-bottom:14px;font-size:13.5px;color:var(--warn);line-height:1.55;}
+
+  /* stepper */
+  .steps{display:flex;margin:4px 0 2px;}
+  .step{flex:1;text-align:center;position:relative;}
+  .step:not(:last-child):after{content:'';position:absolute;top:13px;left:calc(50% + 16px);right:calc(-50% + 16px);height:2px;background:var(--line-2);border-radius:2px;}
+  .step.done:not(:last-child):after{background:var(--navy-3);}
+  .sdot{width:27px;height:27px;border-radius:50%;margin:0 auto 7px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;background:var(--card-3);color:var(--mut);border:2px solid var(--line-2);position:relative;z-index:1;}
+  .step.done .sdot{background:var(--navy);border-color:var(--navy);color:#fff;}
+  .step.now .sdot{background:var(--navy);border-color:var(--gold);color:#fff;box-shadow:0 0 0 3px var(--gold-soft);}
+  .step .sl{font-size:12px;color:var(--mut);font-weight:600;line-height:1.3;}
+  .step.now .sl{color:var(--navy);font-weight:800;}
+  .step.done .sl{color:var(--sub);}
+
+  /* stat tiles */
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+  .tile{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px 15px;box-shadow:0 1px 2px rgba(15,43,76,.04);text-align:left;}
+  .tile .tl{font-size:12.5px;color:var(--sub);font-weight:600;}
+  .tile .tv{font-family:'Poppins','Noto Sans KR';font-size:24px;font-weight:700;color:var(--navy);margin-top:2px;line-height:1.25;}
+  .tile .tv .unit{font-size:13px;font-weight:600;color:var(--mut);font-family:'Noto Sans KR';margin-left:2px;}
+  .tile .ts{font-size:12px;color:var(--mut);margin-top:1px;}
+
+  /* qual sets (개요 카드) */
+  .qset{border:1px solid var(--line);border-radius:13px;padding:13px 15px;margin-bottom:10px;background:var(--card-2);}
+  .qset:last-child{margin-bottom:0;}
+  .qset .qn{font-size:14px;font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:7px;}
+  .qset ul{list-style:none;}
+  .qset li{font-size:13.5px;color:var(--sub);padding:2px 0 2px 13px;position:relative;line-height:1.55;}
+  .qset li:before{content:'';position:absolute;left:0;top:11px;width:4px;height:4px;border-radius:50%;background:var(--line-2);}
+  .qtag{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:99px;letter-spacing:.02em;white-space:nowrap;flex:0 0 auto;}
+  .qtag.y{background:#FFF9C9;color:#8a7a00;border:1px solid #EFE39A;}
+  .qtag.p{background:#FDE7F1;color:#B03A6E;border:1px solid #F5CBDD;}
+  .qtag.b{background:#E3EEFB;color:#1c5cab;border:1px solid #C9DDF4;}
+
+  /* candidate cards */
+  .cand{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden;box-shadow:0 1px 2px rgba(15,43,76,.04);}
+  .cand-head{display:flex;align-items:center;gap:13px;padding:15px 16px;width:100%;text-align:left;}
+  .avatar{width:50px;height:50px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(135deg,var(--navy-3),var(--navy));background-size:cover;background-position:center;}
+  .cand-head .nm{font-size:17px;font-weight:800;display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+  .cand-head .ttl{font-size:13px;color:var(--sub);margin-top:1px;}
+  .cand-head .arw{margin-left:auto;color:var(--mut);font-size:13px;transition:transform .18s;flex:0 0 auto;}
+  .cand.open .arw{transform:rotate(180deg);}
+  .badge{font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;letter-spacing:.02em;}
+  .badge.chair{background:var(--gold-soft);color:var(--gold);border:1px solid #EADFC4;}
+  .cand-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 14px;}
+  .cand-chips .chip{font-size:12.5px;padding:5px 10px;}
+  .cand-body{display:none;border-top:1px solid var(--line);padding:16px;background:var(--card-2);}
+  .cand.open .cand-body{display:block;}
+  .sec{margin-bottom:16px;}
+  .sec:last-child{margin-bottom:0;}
+  .sec h3{font-size:13px;font-weight:800;color:var(--navy-3);letter-spacing:.04em;margin-bottom:7px;display:flex;gap:6px;align-items:center;}
+  .stat4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+  .stat4 .cell{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:10px 6px;text-align:center;}
+  .stat4 .v{font-family:'Poppins','Noto Sans KR';font-size:19px;font-weight:700;color:var(--navy);}
+  .stat4 .k{font-size:11.5px;color:var(--mut);font-weight:600;margin-top:1px;}
+  .tl-row{display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px;align-items:baseline;}
+  .tl-row:last-child{border-bottom:none;}
+  .tl-row .gi{flex:0 0 92px;font-weight:700;color:var(--sub);font-size:12.5px;line-height:1.4;}
+  .tl-row .gi .pd{display:block;font-weight:500;color:var(--mut);font-size:11px;}
+  .tl-row .ro{font-weight:600;}
+  .tl-row.chair .ro{color:var(--gold);font-weight:800;}
+  .vrow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13.5px;}
+  .vrow:last-child{border-bottom:none;}
+  .vrow .vn{font-weight:700;color:var(--sub);flex:1;}
+  .pill{font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:99px;flex:0 0 auto;}
+  .pill.pass{background:#E7F6EC;color:var(--ok-text);border:1px solid #CBE8D4;}
+  .pill.fail{background:#FBEAEA;color:var(--danger);border:1px solid #F0CFCF;}
+  .pill.semi{background:var(--gold-soft);color:var(--gold);border:1px solid #EADFC4;}
+
+  /* comparison */
+  .bars{margin-top:4px;}
+  .brow{display:grid;grid-template-columns:76px 1fr;align-items:center;gap:10px;margin-bottom:8px;}
+  .brow .bn{font-size:13px;font-weight:700;color:var(--sub);text-align:right;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .btrack{position:relative;height:22px;display:flex;align-items:center;border-left:1px solid var(--line-2);}
+  .bfill{height:22px;border-radius:0 4px 4px 0;min-width:3px;background:var(--blue);}
+  .bmark{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--line-2);}
+  .bval{font-family:'Poppins','Noto Sans KR';font-size:13px;font-weight:600;color:var(--ink);margin-left:8px;white-space:nowrap;position:relative;z-index:1;}
+  .bval .pc{color:var(--mut);font-weight:500;font-family:'Noto Sans KR';}
+  .bcap{font-size:12px;color:var(--mut);margin-top:8px;}
+  .tbl-scroll{overflow-x:auto;margin:0 -18px;padding:0 18px;}
+  table.cmp{border-collapse:collapse;min-width:100%;font-size:13.5px;}
+  .cmp th,.cmp td{padding:9px 10px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .cmp th{font-size:12.5px;color:var(--sub);font-weight:700;background:var(--card-2);}
+  .cmp td:first-child,.cmp th:first-child{text-align:left;position:sticky;left:0;background:var(--card);font-weight:700;color:var(--sub);font-size:12.5px;box-shadow:2px 0 0 var(--line);z-index:1;}
+  .cmp th:first-child{background:var(--card-2);}
+  .cmp .cnm{font-weight:800;color:var(--ink);font-size:13.5px;}
+  .ok-g{color:var(--ok-text);font-weight:800;}
+  .no-r{color:var(--danger);font-weight:800;}
+  .unk{color:var(--mut);font-weight:700;}
+  .filter-row{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;-webkit-overflow-scrolling:touch;}
+  .fchip{flex:0 0 auto;padding:7px 13px;border-radius:99px;font-size:13px;font-weight:700;background:var(--card);border:1px solid var(--line-2);color:var(--sub);}
+  .fchip.on{background:var(--navy);border-color:var(--navy);color:#fff;}
+
+  /* discussion */
+  .cmt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 15px;margin-bottom:10px;}
+  .cmt-top{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;}
+  .cmt-top .au{font-weight:800;font-size:14px;}
+  .cmt-top .tm{font-size:12px;color:var(--mut);}
+  .cmt-top .del{margin-left:auto;font-size:12.5px;color:var(--mut);padding:2px 4px;}
+  .cmt .tx{font-size:14.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word;}
+  .tagchip{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:99px;color:#fff;background:var(--navy-3);}
+  .tagchip.all{background:var(--sub);}
+
+  /* vote */
+  .seg{display:flex;background:var(--card-3);border-radius:13px;padding:4px;margin-bottom:14px;}
+  .seg button{flex:1;padding:10px;border-radius:10px;font-size:14px;font-weight:700;color:var(--sub);}
+  .seg button.on{background:var(--card);color:var(--navy);box-shadow:0 1px 4px rgba(15,43,76,.12);}
+  .vopt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line-2);border-radius:14px;padding:12px 14px;margin-bottom:9px;transition:border .12s, background .12s;}
+  .vopt.sel{border-color:var(--navy);background:var(--navy-soft);}
+  .vopt .vnm{font-size:16px;font-weight:800;}
+  .vopt .vsb{font-size:12.5px;color:var(--sub);}
+  .vopt .vck{margin-left:auto;width:26px;height:26px;border-radius:50%;border:2px solid var(--line-2);display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;flex:0 0 auto;}
+  .vopt.sel .vck{background:var(--navy);border-color:var(--navy);}
+  .vopt .avatar{width:42px;height:42px;font-size:14px;}
+  .stars{display:flex;gap:2px;}
+  .stars button{font-size:22px;line-height:1;color:#D8DEE8;padding:2px;}
+  .stars button.on{color:var(--gold);}
+  .crit-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);}
+  .crit-row:last-of-type{border-bottom:none;}
+  .crit-row .cl{flex:1;font-size:14px;font-weight:600;color:var(--sub);}
+  .evtotal{display:flex;align-items:center;gap:10px;margin-top:10px;padding-top:11px;border-top:1px solid var(--line);}
+  .evtotal .num{font-family:'Poppins','Noto Sans KR';font-size:18px;font-weight:700;color:var(--navy);margin-left:auto;}
+  .rndcard{border:1px solid var(--line);border-radius:15px;padding:15px 16px;margin-bottom:12px;background:var(--card);}
+  .rnd-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+  .rnd-head .rt{font-size:15.5px;font-weight:800;}
+  .st-pill{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:99px;}
+  .st-pill.open{background:#E7F6EC;color:var(--ok-text);border:1px solid #CBE8D4;}
+  .st-pill.closed{background:var(--card-3);color:var(--sub);border:1px solid var(--line-2);}
+  .winbox{display:flex;align-items:center;gap:11px;background:linear-gradient(135deg,#FBF6EA,#FDFBF4);border:1px solid #EADFC4;border-radius:13px;padding:13px 15px;margin-bottom:12px;}
+  .winbox .wn{font-size:16.5px;font-weight:900;color:var(--ink);}
+  .winbox .ws{font-size:12.5px;color:var(--gold);font-weight:700;}
+
+  /* tab bar */
+  #tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:640px;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(8px + env(safe-area-inset-bottom));z-index:40;}
+  #tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;font-size:11.5px;font-weight:700;color:var(--mut);border-radius:12px;position:relative;}
+  #tabbar button.on{color:var(--navy);}
+  #tabbar button .ti{font-size:20px;line-height:1.15;filter:grayscale(1) opacity(.55);}
+  #tabbar button.on .ti{filter:none;}
+  #tabbar .bdg{position:absolute;top:3px;right:calc(50% - 20px);min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--danger);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+  #tabbar .livedot{position:absolute;top:6px;right:calc(50% - 17px);width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px #E7F6EC;}
+
+  /* modal / toast */
+  #modalBack{position:fixed;inset:0;background:rgba(12,20,32,.55);z-index:60;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px);}
+  #modalBox{background:var(--card);width:100%;max-width:640px;max-height:88dvh;overflow-y:auto;border-radius:22px 22px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom));animation:up .22s ease;}
+  @keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+  #modalBox h2{font-size:18px;font-weight:900;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+  .mrow2{display:flex;gap:10px;margin-top:16px;}
+  .mrow2 .btn{flex:1;}
+  #toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--navy);color:#fff;padding:11px 20px;border-radius:99px;font-size:14px;font-weight:700;opacity:0;transition:.22s;z-index:90;pointer-events:none;white-space:nowrap;box-shadow:0 14px 30px -12px rgba(15,43,76,.6);}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  .divider{height:1px;background:var(--line);margin:16px 0;}
+  .list-modal-row{display:flex;align-items:center;gap:9px;padding:9px 2px;border-bottom:1px dashed var(--line);font-size:14.5px;font-weight:600;}
+  .list-modal-row:last-child{border:none;}
+  .footer-links{text-align:center;padding:6px 0 4px;color:var(--mut);font-size:12.5px;}
+  .footer-links button{color:var(--mut);text-decoration:underline;font-size:12.5px;padding:4px 6px;}
+
+  @media print{
+    #tabbar,.hero .icobtn,.footer-links,.seg{display:none!important;}
+    main{padding-bottom:20px;}
+    .cand-body{display:block!important;}
+    body,.wrap{background:#fff;box-shadow:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== 입장 1 : 초대코드 ===== -->
+  <section id="gateCode" class="gate hidden">
+    <div class="gate-seal">🗳️</div>
+    <div class="eyebrow">Metlife MDRT · Nominating</div>
+    <h1>부회장 노미네이팅 보드</h1>
+    <p>전임회장단 전용 페이지입니다.<br>안내받은 초대코드를 입력해 주세요.</p>
+    <input id="inpCode" class="field" placeholder="초대코드" autocomplete="off" autocapitalize="characters">
+    <button class="btn" onclick="submitCode()">입장하기</button>
+  </section>
+
+  <!-- ===== 입장 2 : 본인 선택 ===== -->
+  <section id="gateMember" class="gate hidden">
+    <div class="eyebrow">Welcome</div>
+    <h1>본인을 선택해 주세요</h1>
+    <p>선택한 이름으로 논의와 투표에 참여합니다.</p>
+    <div id="memberGrid" class="mgrid"></div>
+  </section>
+
+  <!-- ===== 메인 ===== -->
+  <div id="app" class="hidden">
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="eyebrow">Metlife MDRT · Nominating</div>
+          <h1 id="hTitle">부회장 노미네이팅</h1>
+          <div class="sub" id="hSub"></div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="icobtn" onclick="copyLink()" title="링크 공유">🔗</button>
+          <button class="icobtn" onclick="openAdmin()" title="관리자">⚙️</button>
+        </div>
+      </div>
+      <div class="hero-meta" id="hMeta"></div>
+    </header>
+    <div id="modeChip"></div>
+
+    <main>
+      <section id="view-home"></section>
+      <section id="view-cand" class="hidden"></section>
+      <section id="view-comp" class="hidden"></section>
+      <section id="view-disc" class="hidden"></section>
+      <section id="view-vote" class="hidden"></section>
+    </main>
+
+    <nav id="tabbar">
+      <button data-tab="home" class="on" onclick="switchTab('home')"><span class="ti">🏠</span>개요</button>
+      <button data-tab="cand" onclick="switchTab('cand')"><span class="ti">👤</span>후보</button>
+      <button data-tab="comp" onclick="switchTab('comp')"><span class="ti">📊</span>비교</button>
+      <button data-tab="disc" onclick="switchTab('disc')"><span class="ti">💬</span>논의<span id="bdgDisc"></span></button>
+      <button data-tab="vote" onclick="switchTab('vote')"><span class="ti">🗳️</span>투표<span id="bdgVote"></span></button>
+    </nav>
+  </div>
+</div>
+
+<div id="modalBack" class="hidden" onclick="if(event.target===this)closeModal()"><div id="modalBox"></div></div>
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js" onerror="window.__fbFail=true"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js" onerror="window.__fbFail=true"></script>
+<script>
+/* =====================================================================
+   1) 설정 + 데이터
+   ─ 후보 데이터는 공유된 협회 활동표(11기~23기) 기준.
+   ─ 전임회장단 명단(members)은 아직 샘플 → 확정 명단으로 교체 필요.
+   ===================================================================== */
+const FB_CONFIG = { apiKey:"AIzaSyC5FjDGZgrTK0IOnL18FZAkf9zOS692yJU", authDomain:"roadmate911.firebaseapp.com", databaseURL:"https://roadmate911-default-rtdb.firebaseio.com", projectId:"roadmate911" };
+const DB_ROOT = 'mdrt';           // 길벗 앱 데이터(gilbut/)와 완전 분리된 경로
+
+const GI_PERIOD = {11:'13.04~14.03',12:'14.04~15.03',13:'15.04~16.03',14:'16.04~17.03',15:'17.04~18.03',16:'18.04~19.03',17:'19.04~20.03',18:'20.04~21.03',19:'21.04~22.02',20:'22.03~23.02',21:'23.03~24.02',22:'24.03~25.02',23:'25.03~26.02'};
+const RECENT_GI = 19;             // "최근 5년 이내" 판정 기준: 19기(21.04~) 이후 활동
+
+const SEED = {
+  org: '메트라이프 MDRT',
+  eventLabel: '차기 부회장 노미네이팅',
+  inviteCode: 'MDRT2026',
+  adminPin: '0911',
+
+  stages: ['자료 검토','사전 논의','회의·투표','선출 완료'],
+
+  // 개인 평가표 기준 (1~5점) — 공유해주신 6개 덕목
+  criteria: [
+    { id:'k1', label:'본사와의 소통', desc:'본사와 원활히 소통·조율하는 역량' },
+    { id:'k2', label:'리더십',       desc:'조직을 이끌고 행사를 수행하는 역량' },
+    { id:'k3', label:'규정준수',     desc:'협회·회사 규정을 준수하는 원칙' },
+    { id:'k4', label:'성실',         desc:'직무 수행의 성실성' },
+    { id:'k5', label:'화합',         desc:'회원 간 화합과 포용' },
+    { id:'k6', label:'한국협회와의 관계성', desc:'한국MDRT협회와의 관계·협력' },
+  ],
+
+  // 투표권자 = 전임회장단 명단 (⚠ 샘플 — 확정 명단으로 교체)
+  members: [
+    { id:'m1', name:'전임회장 A', term:'' },
+    { id:'m2', name:'전임회장 B', term:'' },
+    { id:'m3', name:'전임회장 C', term:'' },
+    { id:'m4', name:'전임회장 D', term:'' },
+    { id:'m5', name:'전임회장 E', term:'' },
+    { id:'m6', name:'전임회장 F', term:'' },
+  ],
+  sampleMembers: true,
+
+  /* 후보자 10명 — 협회 활동표 기준 (협회등록 횟수 내림차순)
+     reg: 한국협회 등록 횟수 / annual: 연차총회 참석 횟수 / roles: 기수별 협회 활동 */
+  candidates: [
+    { id:'c01', name:'오미정', gender:'여', birth:'720414', annual:9,  reg:18, roles:[
+      {gi:23, role:'호남지역위원회 위원장'},{gi:22, role:'호남지역위원회 위원장'},{gi:21, role:'호남지역위원장'},
+      {gi:18, role:'KMCC 위원'},{gi:16, role:'호남지역위원'},{gi:15, role:'사업분과 위원'} ]},
+    { id:'c02', name:'윤연화', gender:'여', birth:'790305', annual:10, reg:14, roles:[
+      {gi:20, role:'국제분과 위원'},{gi:19, role:'국제분과 위원'},{gi:18, role:'리소스개발분과 위원'},
+      {gi:17, role:'사회공헌분과 위원'},{gi:16, role:'연차총회분과 부위원장'},{gi:15, role:'연차총회분과 위원'},
+      {gi:14, role:'연차총회분과 위원'},{gi:13, role:'교육분과 위원'} ]},
+    { id:'c03', name:'김명주', gender:'여', birth:'690415', annual:8,  reg:13, roles:[
+      {gi:23, role:'PGA 위원'},{gi:18, role:'KMCC 위원'},{gi:17, role:'멘토링분과 위원'},
+      {gi:16, role:'홍보분과 위원'},{gi:15, role:'홍보분과 위원'},{gi:14, role:'홍보분과 위원'},
+      {gi:12, role:'회원관리분과 위원'},{gi:11, role:'회원관리분과 위원'} ]},
+    { id:'c04', name:'송은주', gender:'여', birth:'721223', annual:1,  reg:13, roles:[
+      {gi:13, role:'교육분과 위원'} ]},
+    { id:'c05', name:'최성덕', gender:'여', birth:'690425', annual:5,  reg:12, roles:[
+      {gi:18, role:'KMCC 위원'},{gi:17, role:'멤버십분과 위원'},{gi:16, role:'교육분과 위원'},{gi:15, role:'교육분과 위원'} ]},
+    { id:'c06', name:'윤태룡', gender:'남', birth:'890104', annual:4,  reg:9,  roles:[
+      {gi:18, role:'KMCC 위원'},{gi:17, role:'멤버십분과 위원'},{gi:16, role:'연차총회분과 위원'},{gi:15, role:'연차총회분과 위원'} ]},
+    { id:'c07', name:'조희정', gender:'여', birth:'750115', annual:4,  reg:9,  roles:[
+      {gi:23, role:'부산지역위원회 위원장'},{gi:19, role:'연차총회분과 위원'},{gi:18, role:'KMCC 위원'},
+      {gi:17, role:'멤버십분과 위원'},{gi:16, role:'회원관리분과 위원'} ]},
+    { id:'c08', name:'김현정', gender:'여', birth:'761220', annual:2,  reg:8,  roles:[
+      {gi:23, role:'사회공헌분과 위원'},{gi:22, role:'KMCC 위원'},{gi:15, role:'회원관리분과 위원'},{gi:14, role:'회원관리분과 위원'} ]},
+    { id:'c09', name:'김영훈', gender:'남', birth:'850211', annual:5,  reg:7,  roles:[
+      {gi:23, role:'PDC 위원'},{gi:22, role:'멤버십분과 위원장'},{gi:21, role:'리소스개발분과 위원'},
+      {gi:20, role:'리소스개발분과 위원'},{gi:19, role:'PDC2 위원'} ]},
+    { id:'c10', name:'김혜옥', gender:'여', birth:'781010', annual:5,  reg:7,  roles:[
+      {gi:23, role:'리소스개발분과 위원'},{gi:20, role:'연차총회분과 위원'},{gi:19, role:'KMCC 위원'} ]},
+  ],
+
+  dataNote:'공유해주신 협회 활동표(11기~23기)를 기준으로 정리했습니다. 기수·직책에 원본과 다른 부분이 있으면 알려주세요 — 바로 수정합니다.',
+
+  defaultNotice:'전임회장단 여러분, 후보 자료 검토 후 [논의] 탭에 질문과 의견을 남겨 주세요. 공식 투표는 회의 당일 진행됩니다.',
+  defaultRules:'· 재적 전임회장 과반수 참석으로 개회\n· 무기명 투표, 유효표(기권 제외) 과반 득표자를 부회장 후보로 선출\n· 과반 득표자가 없을 경우 상위 2인 결선투표\n· 동수인 경우 재투표 후에도 동수이면 의장이 정하는 방법에 따름',
+};
+
+/* ---- 자격 요건 판정 (true=충족 / false=미충족 / null=이 자료만으로 확인 불가) ---- */
+const rolesOf = c => c.roles||[];
+const isChair = r => r.role.indexOf('위원장')>=0 && r.role.indexOf('부위원장')<0;
+const chairN  = c => rolesOf(c).filter(isChair).length;
+const hasPGA  = c => rolesOf(c).some(r=>r.role.replace(/\s/g,'').toUpperCase().indexOf('PGA')>=0);
+const recent5 = c => rolesOf(c).some(r=>r.gi>=RECENT_GI);
+
+const QUALSETS = [
+  { id:'assoc', name:'협회 기준', tag:'y', note:'PGA 봉사는 활동표에 있는 경우만 ✓ — 그 외는 회의에서 확인. "최근 5년"은 '+RECENT_GI+'기(21.04~) 이후 협회 활동 기준으로 판정.',
+    items:[
+      { k:'등록 5회↑',  f:c=>c.reg>=5 },
+      { k:'연차총회 3회↑', f:c=>c.annual>=3 },
+      { k:'PGA 봉사',   f:c=>hasPGA(c)?true:null },
+      { k:'최근5년 운영진', f:c=>recent5(c) },
+    ]},
+  { id:'cur', name:'현행 MetLife 기준', tag:'p', note:'등록 횟수는 후보 시점 기준 8회 적용 (부회장 9회 · 회장 10회). 위원장은 협회 위원장 경험(부위원장 제외).',
+    items:[
+      { k:'등록 8회↑', f:c=>c.reg>=8 },
+      { k:'위원장 경험', f:c=>chairN(c)>0 },
+    ]},
+  { id:'new', name:'변경 MetLife 기준(안)', tag:'b', note:'등록 횟수는 후보 기준 6회 적용 (부회장 7회 · 회장 8회). MetLife(사내) 위원장 경험은 활동표로 확인 불가. 연차총회·운영진 세부 기준은 미정 — 회의에서 확정.',
+    items:[
+      { k:'등록 6회↑', f:c=>c.reg>=6 },
+      { k:'협회 위원',  f:c=>rolesOf(c).length>0 },
+      { k:'Met 위원장', f:()=>null },
+    ]},
+];
+function setVerdict(set,c){
+  let unknown=0;
+  for(const it of set.items){ const v=it.f(c); if(v===false) return {s:'fail'}; if(v==null) unknown++; }
+  return {s:'pass', unknown};
+}
+function verdictPill(v){
+  if(v.s==='fail') return '<span class="pill fail">미충족</span>';
+  if(v.unknown)    return '<span class="pill semi">충족*</span>';
+  return '<span class="pill pass">충족</span>';
+}
+
+/* =====================================================================
+   2) 저장소 — Firebase(실시간 공유) 또는 localStorage(개인 미리보기)
+   ===================================================================== */
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+
+const USE_FB = !window.__fbFail && typeof firebase!=='undefined' && !!(FB_CONFIG.databaseURL && FB_CONFIG.databaseURL.indexOf('___')===-1);
+let fdb=null;
+if(USE_FB){ try{ firebase.initializeApp(FB_CONFIG); fdb=firebase.database(); }catch(e){ console.error('Firebase init 실패',e); } }
+let LIVE = USE_FB && !!fdb;      // 읽기 거부(규칙 미설정) 시 런타임에 로컬 모드로 폴백
+let fbDenied = false;
+
+const LKEY='mdrt_db_v1';
+let localTree={}; try{ localTree=JSON.parse(lsGet(LKEY)||'{}'); }catch(e){ localTree={}; }
+let rootCb=null;
+function localFire(){ lsSet(LKEY,JSON.stringify(localTree)); if(rootCb) rootCb(localTree); }
+function localSet(path,val){
+  if(!path){ localTree=(val&&typeof val==='object')?val:{}; localFire(); return; }
+  const parts=path.split('/').filter(Boolean); let n=localTree;
+  for(let i=0;i<parts.length-1;i++){ if(typeof n[parts[i]]!=='object'||n[parts[i]]==null) n[parts[i]]={}; n=n[parts[i]]; }
+  const last=parts[parts.length-1];
+  if(val===null||val===undefined) delete n[last]; else n[last]=val;
+  localFire();
+}
+function localGet(path){ let n=localTree; for(const p of path.split('/')){ if(!p)continue; if(n==null)return null; n=n[p]; } return n===undefined?null:n; }
+
+const store={
+  sub(cb){
+    if(LIVE){
+      fdb.ref(DB_ROOT).on('value',s=>cb(s.val()||{}),err=>{
+        console.warn('Firebase 읽기 거부 — 로컬 모드로 전환',err);
+        fbDenied=true; LIVE=false; rootCb=cb; cb(localTree);
+        if(sess.codeOk&&sess.mid) renderAll();
+      });
+    } else { rootCb=cb; cb(localTree); }
+  },
+  set(p,v){ if(LIVE) return fdb.ref(DB_ROOT+'/'+p).set(v); localSet(p,v); return Promise.resolve(); },
+  update(p,obj){ if(LIVE) return fdb.ref(DB_ROOT+'/'+p).update(obj); const cur=localGet(p)||{}; localSet(p,Object.assign({},cur,obj)); return Promise.resolve(); },
+  remove(p){ if(LIVE) return fdb.ref(DB_ROOT+'/'+p).remove(); localSet(p,null); return Promise.resolve(); },
+  push(p,v){ if(LIVE){ const r=fdb.ref(DB_ROOT+'/'+p).push(); r.set(v); return r.key; } const id='L'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36); localSet(p+'/'+id,v); return id; },
+};
+
+/* =====================================================================
+   3) 상태
+   ===================================================================== */
+let S={};
+let sess={}; try{ sess=JSON.parse(lsGet('mdrt_sess_v1')||'{}'); }catch(e){ sess={}; }
+function saveSess(){ lsSet('mdrt_sess_v1',JSON.stringify(sess)); }
+let tab='home';
+let voteSeg='official';
+let discFilter='all';
+let compSet='cur';                          // 자격 요건 기준 선택
+let candSort='reg';                         // 후보 정렬
+const openCands=new Set();
+
+const CANDS=SEED.candidates;
+const MEMBERS=SEED.members;
+const cById=id=>CANDS.find(c=>c.id===id);
+const mById=id=>MEMBERS.find(m=>m.id===id);
+const me=()=>mById(sess.mid);
+
+function settings(){ return Object.assign({stage:1,date:'',time:'',venue:'',notice:SEED.defaultNotice,rules:SEED.defaultRules}, S.settings||{}); }
+function roundsArr(){ const r=S.rounds||{}; return Object.keys(r).map(k=>Object.assign({id:k},r[k])).sort((a,b)=>(b.no||0)-(a.no||0)); }
+function openRound(){ return roundsArr().find(r=>r.status==='open')||null; }
+function votesOf(rid){ return (S.votes&&S.votes[rid])||{}; }
+
+function evalKey(){ return 'mdrt_eval_v1_'+(sess.mid||'x'); }
+function loadEval(){ try{ return JSON.parse(lsGet(evalKey())||'{}'); }catch(e){ return {}; } }
+function saveEval(ev){ lsSet(evalKey(),JSON.stringify(ev)); }
+
+/* =====================================================================
+   4) 유틸
+   ===================================================================== */
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+function $(id){ return document.getElementById(id); }
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200); }
+function birthInfo(c){
+  const b=String(c.birth||'');
+  if(b.length!==6) return {txt:'-',age:null,year:null};
+  let y=parseInt(b.slice(0,2),10); y+= y>=30?1900:2000;
+  const m=parseInt(b.slice(2,4),10), d=parseInt(b.slice(4,6),10);
+  const now=new Date();
+  let age=now.getFullYear()-y;
+  if(now.getMonth()+1<m||(now.getMonth()+1===m&&now.getDate()<d)) age--;
+  return {txt:b.slice(0,2)+'.'+b.slice(2,4)+'.'+b.slice(4,6), age, year:y};
+}
+function fmtDate(dstr,tstr){
+  if(!dstr) return '';
+  const d=new Date(dstr+'T'+(tstr||'00:00'));
+  if(isNaN(d)) return dstr;
+  const wd='일월화수목금토'[d.getDay()];
+  return (d.getMonth()+1)+'/'+d.getDate()+'('+wd+')'+(tstr?' '+tstr:'');
+}
+function dday(dstr){
+  if(!dstr) return null;
+  const t=new Date(dstr+'T00:00'); if(isNaN(t)) return null;
+  const now=new Date(); now.setHours(0,0,0,0);
+  return Math.round((t-now)/86400000);
+}
+function ago(ts){
+  const s=Math.floor((Date.now()-ts)/1000);
+  if(s<60) return '방금'; if(s<3600) return Math.floor(s/60)+'분 전';
+  if(s<86400) return Math.floor(s/3600)+'시간 전';
+  const d=new Date(ts); return (d.getMonth()+1)+'/'+d.getDate();
+}
+function initials(name){ const n=String(name||'').trim(); return n.length>2?n.slice(-2):n; }
+function avatarHtml(c){
+  const bg=c.photo?('background-image:url('+encodeURI(c.photo)+');'):'';
+  return '<div class="avatar" style="'+bg+'">'+(c.photo?'':esc(initials(c.name)))+'</div>';
+}
+function modal(html){ $('modalBox').innerHTML=html; $('modalBack').classList.remove('hidden'); }
+function closeModal(){ $('modalBack').classList.add('hidden'); }
+function copyText(txt,okMsg){
+  const done=()=>toast(okMsg||'복사되었습니다');
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done).catch(()=>{ window.prompt('아래 내용을 길게 눌러 복사하세요',txt); }); }
+  else window.prompt('아래 내용을 길게 눌러 복사하세요',txt);
+}
+function copyLink(){ copyText(location.href.split('#')[0],'페이지 링크가 복사되었습니다'); }
+
+/* =====================================================================
+   5) 입장 (초대코드 → 본인 선택)
+   ===================================================================== */
+function route(){
+  const codeOk=sess.codeOk===true;
+  $('gateCode').classList.toggle('hidden',codeOk);
+  $('gateMember').classList.toggle('hidden',!(codeOk&&!sess.mid));
+  $('app').classList.toggle('hidden',!(codeOk&&sess.mid));
+  if(codeOk&&!sess.mid) renderMemberGrid();
+  if(codeOk&&sess.mid) renderAll();
+}
+function submitCode(){
+  const v=($('inpCode').value||'').trim().toUpperCase();
+  if(v!==SEED.inviteCode.toUpperCase()){ toast('초대코드가 올바르지 않습니다'); return; }
+  sess.codeOk=true; saveSess(); route();
+}
+function renderMemberGrid(){
+  $('memberGrid').innerHTML = MEMBERS.map(m=>
+    '<button class="mcell" onclick="pickMember(\''+m.id+'\')">'+esc(m.name)+'<span class="small">'+esc(m.term||'')+'</span></button>'
+  ).join('') + (SEED.sampleMembers?'<div style="grid-column:1/-1;color:#8FA2B8;font-size:12.5px;text-align:center;margin-top:6px;">※ 임시 명단입니다. 전임회장단 확정 명단을 주시면 교체됩니다</div>':'');
+}
+function pickMember(id){
+  sess.mid=id; saveSess();
+  store.set('views/'+id,{ts:Date.now(),name:mById(id)?mById(id).name:''});
+  route();
+}
+function switchMember(){ delete sess.mid; saveSess(); route(); }
+
+/* =====================================================================
+   6) 렌더
+   ===================================================================== */
+function renderAll(){
+  if(!sess.mid) return;
+  renderHeader(); renderBadges();
+  ({home:renderHome,cand:renderCand,comp:renderComp,disc:renderDisc,vote:renderVote}[tab]||renderHome)();
+}
+function switchTab(t){
+  tab=t;
+  document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  ['home','cand','comp','disc','vote'].forEach(v=>$('view-'+v).classList.toggle('hidden',v!==t));
+  renderAll();
+  window.scrollTo({top:0});
+}
+
+function renderHeader(){
+  const st=settings();
+  $('hSub').textContent=SEED.org+' · '+SEED.eventLabel;
+  const dd=dday(st.date);
+  let meta='';
+  if(st.date){
+    const ddTxt=dd===0?'D-Day':(dd>0?'D-'+dd:'종료');
+    meta+='<span class="hchip gold">📅 '+ddTxt+'</span><span class="hchip">'+esc(fmtDate(st.date,st.time))+(st.venue?' · '+esc(st.venue):'')+'</span>';
+  }else{
+    meta+='<span class="hchip">📅 회의 일정 미정'+(st.venue?' · '+esc(st.venue):'')+'</span>';
+  }
+  meta+='<span class="hchip">'+esc(SEED.stages[(st.stage||1)-1]||'')+' 단계</span>';
+  $('hMeta').innerHTML=meta;
+  $('modeChip').innerHTML=LIVE?'':(fbDenied
+    ?'<div class="modechip">⚠️ 실시간 공유 연결 안 됨 — Firebase 규칙에 mdrt 경로를 추가해 주세요 (mdrt/README.md 5번). 지금은 이 기기에만 저장됩니다.</div>'
+    :'<div class="modechip">📱 개인 미리보기 모드 — 입력 내용이 이 기기에만 저장됩니다 (실시간 공유는 배포 후 자동 활성화)</div>');
+}
+
+function renderBadges(){
+  const n=Object.keys(S.comments||{}).length;
+  $('bdgDisc').innerHTML=n?'<span class="bdg">'+(n>99?'99+':n)+'</span>':'';
+  $('bdgVote').innerHTML=openRound()?'<span class="livedot"></span>':'';
+}
+
+/* ---------- 개요 ---------- */
+function renderHome(){
+  const st=settings();
+  const stage=st.stage||1;
+  const m=me();
+  const viewsN=Object.keys(S.views||{}).length;
+  const or_=openRound();
+  const votedN=or_?Object.keys(votesOf(or_.id)).length:null;
+
+  let h='';
+  h+='<div class="card"><h2>진행 단계</h2><div class="steps">'+SEED.stages.map((s,i)=>{
+    const cls=i+1<stage?'done':(i+1===stage?'now':'');
+    return '<div class="step '+cls+'"><div class="sdot">'+(i+1<stage?'✓':i+1)+'</div><div class="sl">'+esc(s)+'</div></div>';
+  }).join('')+'</div></div>';
+
+  h+='<div class="tiles">'
+    +'<button class="tile" onclick="switchTab(\'cand\')"><div class="tl">후보</div><div class="tv">'+CANDS.length+'<span class="unit">명</span></div><div class="ts">눌러서 프로필 보기</div></button>'
+    +'<div class="tile"><div class="tl">투표권자</div><div class="tv">'+MEMBERS.length+'<span class="unit">명</span></div><div class="ts">전임회장단</div></div>'
+    +'<button class="tile" onclick="showViewsModal()"><div class="tl">자료 열람</div><div class="tv">'+viewsN+'<span class="unit">/'+MEMBERS.length+'명</span></div><div class="ts">눌러서 명단 보기</div></button>'
+    +(or_
+      ?'<button class="tile" onclick="switchTab(\'vote\')"><div class="tl">투표 참여 <span style="color:var(--ok);">●</span></div><div class="tv">'+votedN+'<span class="unit">/'+MEMBERS.length+'명</span></div><div class="ts">'+esc(or_.no+'차 투표 진행 중')+'</div></button>'
+      :'<div class="tile"><div class="tl">투표</div><div class="tv" style="font-size:16px;color:var(--mut);font-family:\'Noto Sans KR\';">대기</div><div class="ts">회의 당일 진행</div></div>');
+  h+='</div>';
+
+  h+='<div class="card notice-card"><h2>📢 공지</h2><div style="font-size:14.5px;line-height:1.7;white-space:pre-wrap;">'+esc(st.notice)+'</div></div>';
+
+  h+='<div class="card"><h2>🧾 컴퍼니체어 선정 기준</h2>'
+    +'<div class="qset"><div class="qn"><span class="qtag y">협회</span>협회 컴퍼니체어 선정 기준</div><ul><li>협회등록 횟수 5회</li><li>연차총회 참석 3회</li><li>PGA 봉사</li><li>최근 5년 이내 운영진 경험자</li></ul></div>'
+    +'<div class="qset"><div class="qn"><span class="qtag p">현행</span>현행 MetLife 컴퍼니체어 선정 기준</div><ul><li>협회등록 횟수: 후보 시 8회 · 부회장 9회 · 회장 10회</li><li>협회 위원장 유경험자</li></ul></div>'
+    +'<div class="qset"><div class="qn"><span class="qtag b">변경안</span>변경 MetLife 컴퍼니체어 선정 기준</div><ul><li>협회등록 횟수: 후보 6회 · 부회장 7회 · 회장 8회</li><li>MetLife 위원장 &amp; 협회 위원</li><li>연차총회 참석: <b>기준 미정</b></li><li>운영진 경험: <b>기준 미정</b></li></ul></div>'
+    +'<p class="small muted" style="margin-top:10px;">후보별 충족 여부는 [비교] 탭에서 자동 판정으로 확인할 수 있습니다.</p></div>';
+
+  h+='<div class="card"><h2>📜 선출 규정 <span class="rt">의장 ⚙에서 수정</span></h2><div style="font-size:14px;line-height:1.8;color:var(--sub);white-space:pre-wrap;">'+esc(st.rules)+'</div></div>';
+
+  h+='<div class="card"><h2>🔗 배포</h2><p class="small" style="color:var(--sub);margin-bottom:12px;">아래 버튼으로 링크를 복사해 전임회장단 단톡방에 초대코드와 함께 공유하세요.</p><button class="btn ghost sm" style="width:100%;" onclick="copyLink()">페이지 링크 복사</button></div>';
+
+  h+='<div class="footer-links">'+(m?esc(m.name)+(m.term?' ('+esc(m.term)+')':''):'')+' · <button onclick="switchMember()">다른 사람으로 전환</button>'+(sess.admin?' · <span style="color:var(--gold);font-weight:700;">의장 모드</span>':'')+'</div>';
+
+  $('view-home').innerHTML=h;
+}
+
+function showViewsModal(){
+  const v=S.views||{};
+  let rows=MEMBERS.map(m=>{
+    const ok=!!v[m.id];
+    return '<div class="list-modal-row"><span>'+(ok?'✅':'⬜️')+'</span><span>'+esc(m.name)+'</span><span class="muted small">'+esc(m.term||'')+'</span><span style="margin-left:auto;" class="muted small">'+(ok?ago(v[m.id].ts||0):'미열람')+'</span></div>';
+  }).join('');
+  modal('<h2>👀 자료 열람 현황</h2>'+rows+'<div class="mrow2"><button class="btn ghost" onclick="closeModal()">닫기</button></div>');
+}
+
+/* ---------- 후보 ---------- */
+function sortedCands(){
+  const a=CANDS.slice();
+  if(candSort==='annual') a.sort((x,y)=>y.annual-x.annual||y.reg-x.reg);
+  else if(candSort==='age') a.sort((x,y)=>(birthInfo(y).age||0)-(birthInfo(x).age||0));
+  else if(candSort==='chair') a.sort((x,y)=>chairN(y)-chairN(x)||y.reg-x.reg);
+  return a; // 기본: 협회등록 내림차순(원본 순서)
+}
+function candChips(c){
+  const bi=birthInfo(c);
+  let chips=['협회등록 '+c.reg+'회','연차총회 '+c.annual+'회'];
+  if(chairN(c)) chips.push('위원장 '+chairN(c)+'회');
+  if(bi.age!=null) chips.push('만 '+bi.age+'세');
+  return chips.map(x=>'<span class="chip">'+esc(x)+'</span>').join('');
+}
+function renderCand(){
+  let h='<div class="filter-row">'
+    +[['reg','협회등록순'],['annual','연차총회순'],['chair','위원장순'],['age','연장자순']].map(s=>
+      '<button class="fchip'+(candSort===s[0]?' on':'')+'" onclick="candSort=\''+s[0]+'\';renderCand()">'+s[1]+'</button>').join('')
+    +'</div>';
+
+  h+=sortedCands().map(c=>{
+    const open=openCands.has(c.id);
+    const bi=birthInfo(c);
+    let body='';
+    body+='<div class="sec"><h3>📌 요약</h3><div class="stat4">'
+      +'<div class="cell"><div class="v">'+c.reg+'</div><div class="k">협회등록</div></div>'
+      +'<div class="cell"><div class="v">'+c.annual+'</div><div class="k">연차총회</div></div>'
+      +'<div class="cell"><div class="v">'+chairN(c)+'</div><div class="k">위원장</div></div>'
+      +'<div class="cell"><div class="v">'+rolesOf(c).length+'</div><div class="k">활동 기수</div></div>'
+      +'</div></div>';
+    body+='<div class="sec"><h3>🧾 자격 요건 판정</h3>'
+      +QUALSETS.map(set=>{
+        const v=setVerdict(set,c);
+        const detail=set.items.map(it=>{ const r=it.f(c); return (r===true?'<span class="ok-g">✓</span>':r===false?'<span class="no-r">✗</span>':'<span class="unk">?</span>')+' '+esc(it.k); }).join(' &nbsp; ');
+        return '<div class="vrow"><span class="qtag '+set.tag+'">'+esc(set.name.replace(' MetLife 기준','').replace(' 기준',''))+'</span><span class="vn small" style="font-weight:500;">'+detail+'</span>'+verdictPill(v)+'</div>';
+      }).join('')
+      +'<p class="small muted" style="margin-top:8px;">? = 활동표만으로 확인 불가 · 충족* = 확인 필요 항목 제외 시 충족</p></div>';
+    const tl=rolesOf(c).slice().sort((a,b)=>b.gi-a.gi);
+    if(tl.length) body+='<div class="sec"><h3>📜 협회 활동 이력</h3>'
+      +tl.map(r=>'<div class="tl-row'+(isChair(r)?' chair':'')+'"><span class="gi">'+r.gi+'기<span class="pd">'+(GI_PERIOD[r.gi]||'')+'</span></span><span class="ro">'+(isChair(r)?'★ ':'')+esc(r.role)+'</span></div>').join('')
+      +'</div>';
+    body+='<button class="btn ghost sm" style="width:100%;margin-top:12px;" onclick="askAbout(\''+c.id+'\')">💬 이 후보 관련 질문·의견 남기기</button>';
+
+    return '<div class="cand'+(open?' open':'')+'" id="cand-'+c.id+'">'
+      +'<button class="cand-head" onclick="toggleCand(\''+c.id+'\')">'
+      +avatarHtml(c)
+      +'<div><div class="nm">'+esc(c.name)+(chairN(c)?'<span class="badge chair">★ 위원장 경험</span>':'')+'</div><div class="ttl">'+esc(c.gender||'')+' · '+(bi.year?bi.year+'년생':'')+(bi.age!=null?' (만 '+bi.age+'세)':'')+'</div></div>'
+      +'<span class="arw">▼</span></button>'
+      +'<div class="cand-chips">'+candChips(c)+'</div>'
+      +'<div class="cand-body">'+body+'</div></div>';
+  }).join('');
+
+  h+='<p class="small muted" style="padding:2px 6px 0;line-height:1.6;">※ '+esc(SEED.dataNote)+'</p>';
+  $('view-cand').innerHTML=h;
+}
+function toggleCand(id){ openCands.has(id)?openCands.delete(id):openCands.add(id); renderCand(); }
+function focusCand(id){ openCands.add(id); switchTab('cand'); const el=$('cand-'+id); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
+function askAbout(id){ discFilter=id; switchTab('disc'); }
+
+/* ---------- 비교 ---------- */
+function barChart(title,unit,vals,markers,caption){
+  const max=Math.max.apply(null,vals.map(x=>x.v||0).concat(markers||[1]));
+  return '<div class="card"><h2>'+title+' <span class="rt">'+unit+'</span></h2><div class="bars">'
+    +vals.map(x=>'<div class="brow"><div class="bn">'+esc(x.name)+'</div><div class="btrack">'
+      +(markers||[]).map(mk=>'<span class="bmark" style="left:'+(mk/max*80)+'%;"></span>').join('')
+      +'<div class="bfill" style="width:'+((x.v||0)/max*80)+'%;"></div><span class="bval">'+(x.v||0)+'</span></div></div>').join('')
+    +'</div>'+(caption?'<div class="bcap">'+caption+'</div>':'')+'</div>';
+}
+function renderComp(){
+  let h='';
+
+  /* 자격 요건 자동 판정 */
+  const set=QUALSETS.find(q=>q.id===compSet)||QUALSETS[0];
+  h+='<div class="card"><h2>🧾 자격 요건 충족 현황</h2>'
+    +'<div class="filter-row" style="margin-bottom:8px;">'+QUALSETS.map(q=>'<button class="fchip'+(compSet===q.id?' on':'')+'" onclick="compSet=\''+q.id+'\';renderComp()">'+esc(q.name)+'</button>').join('')+'</div>'
+    +'<div class="tbl-scroll"><table class="cmp"><thead><tr><th>후보</th>'
+    +set.items.map(it=>'<th>'+esc(it.k)+'</th>').join('')+'<th>종합</th></tr></thead><tbody>'
+    +CANDS.map(c=>{
+      const v=setVerdict(set,c);
+      return '<tr><td><button class="cnm" onclick="focusCand(\''+c.id+'\')">'+esc(c.name)+'</button></td>'
+        +set.items.map(it=>{ const r=it.f(c); return '<td>'+(r===true?'<span class="ok-g">✓</span>':r===false?'<span class="no-r">✗</span>':'<span class="unk">?</span>')+'</td>'; }).join('')
+        +'<td>'+verdictPill(v)+'</td></tr>';
+    }).join('')
+    +'</tbody></table></div>'
+    +'<p class="small muted" style="margin-top:10px;line-height:1.6;">'+esc(set.note)+'<br>✓ 충족 · ✗ 미충족 · ? 자료로 확인 불가 · <b>충족*</b> = 확인 필요 항목 제외 시 충족. 자동 판정은 참고용이며 최종 판단은 회의에서 확정하세요.</p></div>';
+
+  /* 핵심 지표 차트 */
+  h+=barChart('🏅 한국협회 등록 횟수','단위: 회',CANDS.map(c=>({name:c.name,v:c.reg})),[5,6,8],'세로선 = 기준선: 협회 5회 · 변경안 6회 · 현행 8회');
+  h+=barChart('🎪 연차총회 참석 횟수','단위: 회',CANDS.map(c=>({name:c.name,v:c.annual})),[3],'세로선 = 협회 기준 3회');
+
+  /* 전 항목 비교표 */
+  const rows=[
+    ['성별·출생',c=>{const b=birthInfo(c);return esc(c.gender||'')+' · '+b.txt+(b.age!=null?' (만'+b.age+')':'');}],
+    ['협회등록',c=>c.reg+'회'],
+    ['연차총회 참석',c=>c.annual+'회'],
+    ['위원장 경험',c=>chairN(c)?'<span class="ok-g">'+chairN(c)+'회</span>':'—'],
+    ['최근 5년 활동',c=>recent5(c)?'<span class="ok-g">✓</span>':'—'],
+    ['PGA',c=>hasPGA(c)?'<span class="ok-g">✓</span>':'<span class="unk">?</span>'],
+    ['활동 기수 수',c=>rolesOf(c).length+'개'],
+    ['최근 활동',c=>{const tl=rolesOf(c).slice().sort((a,b)=>b.gi-a.gi)[0];return tl?tl.gi+'기 '+esc(tl.role):'—';}],
+  ];
+  h+='<div class="card"><h2>📋 전 항목 비교</h2><div class="tbl-scroll"><table class="cmp"><thead><tr><th>항목</th>'
+    +CANDS.map(c=>'<th><button class="cnm" onclick="focusCand(\''+c.id+'\')">'+esc(c.name)+'</button></th>').join('')
+    +'</tr></thead><tbody>'
+    +rows.map(r=>'<tr><td>'+r[0]+'</td>'+CANDS.map(c=>'<td>'+r[1](c)+'</td>').join('')+'</tr>').join('')
+    +'</tbody></table></div><p class="small muted" style="margin-top:10px;">옆으로 밀어서 전체 후보를 볼 수 있습니다. 이름을 누르면 상세 프로필로 이동합니다.</p></div>';
+
+  $('view-comp').innerHTML=h;
+}
+
+/* ---------- 논의 ---------- */
+function commentsArr(){ const c=S.comments||{}; return Object.keys(c).map(k=>Object.assign({id:k},c[k])).sort((a,b)=>(b.ts||0)-(a.ts||0)); }
+function renderDisc(){
+  const all=commentsArr();
+  let h='';
+  h+='<div class="card"><h2>✍️ 의견 남기기</h2>'
+    +'<div class="lbl">대상</div><select id="cmtCand" class="field">'
+    +'<option value="all">공통 (전체 논의)</option>'
+    +CANDS.map(c=>'<option value="'+c.id+'"'+(discFilter===c.id?' selected':'')+'>'+esc(c.name)+' 후보</option>').join('')
+    +'</select>'
+    +'<div class="lbl">내용</div><textarea id="cmtText" class="field" placeholder="질문·의견을 남겨 주세요. 회의 전 사전 질의로 활용됩니다."></textarea>'
+    +'<button class="btn sm" style="width:100%;margin-top:12px;" onclick="addComment()">등록</button></div>';
+
+  h+='<div class="filter-row">'
+    +'<button class="fchip'+(discFilter==='all'?' on':'')+'" onclick="setDiscFilter(\'all\')">전체 '+all.length+'</button>'
+    +'<button class="fchip'+(discFilter==='common'?' on':'')+'" onclick="setDiscFilter(\'common\')">공통 '+all.filter(x=>(x.cand||'all')==='all').length+'</button>'
+    +CANDS.map(c=>{const n=all.filter(x=>x.cand===c.id).length; return n||discFilter===c.id?'<button class="fchip'+(discFilter===c.id?' on':'')+'" onclick="setDiscFilter(\''+c.id+'\')">'+esc(c.name)+' '+n+'</button>':'';}).join('')
+    +'</div>';
+
+  const shown=discFilter==='all'?all:(discFilter==='common'?all.filter(x=>(x.cand||'all')==='all'):all.filter(x=>x.cand===discFilter));
+  if(!shown.length) h+='<div class="empty"><span class="em">💬</span>아직 의견이 없습니다.<br>첫 의견을 남겨 주세요.</div>';
+  else h+=shown.map(x=>{
+    const cand=x.cand&&x.cand!=='all'?cById(x.cand):null;
+    const mine=x.mid===sess.mid;
+    return '<div class="cmt"><div class="cmt-top">'
+      +(cand?'<span class="tagchip">'+esc(cand.name)+'</span>':'<span class="tagchip all">공통</span>')
+      +'<span class="au">'+esc(x.author||'')+'</span><span class="tm">'+ago(x.ts||0)+'</span>'
+      +((mine||sess.admin)?'<button class="del" onclick="delComment(\''+x.id+'\')">삭제</button>':'')
+      +'</div><div class="tx">'+esc(x.text||'')+'</div></div>';
+  }).join('');
+  $('view-disc').innerHTML=h;
+}
+function setDiscFilter(f){ discFilter=f; renderDisc(); }
+function addComment(){
+  const t=($('cmtText').value||'').trim();
+  if(!t){ toast('내용을 입력해 주세요'); return; }
+  const cand=$('cmtCand').value;
+  const m=me();
+  store.push('comments',{mid:sess.mid,author:m?m.name:'?',cand:cand==='all'?'all':cand,text:t,ts:Date.now()});
+  toast('등록되었습니다');
+}
+function delComment(id){
+  modal('<h2>의견 삭제</h2><p style="color:var(--sub);font-size:14.5px;">이 의견을 삭제할까요?</p><div class="mrow2"><button class="btn ghost" onclick="closeModal()">취소</button><button class="btn danger" onclick="store.remove(\'comments/'+id+'\');closeModal();toast(\'삭제되었습니다\')">삭제</button></div>');
+}
+
+/* ---------- 투표 ---------- */
+function renderVote(){
+  let h='<div class="seg"><button class="'+(voteSeg==='official'?'on':'')+'" onclick="voteSeg=\'official\';renderVote()">🗳 공식 투표</button><button class="'+(voteSeg==='eval'?'on':'')+'" onclick="voteSeg=\'eval\';renderVote()">⭐ 내 평가표</button></div>';
+  h+=voteSeg==='official'?renderOfficial():renderEval();
+  $('view-vote').innerHTML=h;
+}
+
+function tallyOf(rid,cands){
+  const votes=votesOf(rid);
+  const t={}; cands.forEach(id=>t[id]=0); let abstain=0;
+  Object.values(votes).forEach(v=>{ if(v==='abstain') abstain++; else if(t[v]!==undefined) t[v]++; });
+  const total=Object.keys(votes).length, valid=total-abstain;
+  return {t,abstain,total,valid};
+}
+function resultHtml(r){
+  const cands=r.cands||CANDS.map(c=>c.id);
+  const {t,abstain,total,valid}=tallyOf(r.id,cands);
+  const max=Math.max.apply(null,cands.map(id=>t[id]).concat([1]));
+  const sorted=cands.slice().sort((a,b)=>t[b]-t[a]);
+  const top=sorted[0]; const topN=t[top]||0;
+  const majority=valid>0&&topN>valid/2;
+  const tie=sorted.length>1&&t[sorted[0]]===t[sorted[1]];
+  let h='';
+  if(r.status==='closed'&&!tie&&topN>0&&majority){
+    const c=cById(top);
+    h+='<div class="winbox"><div style="font-size:26px;">🎉</div><div><div class="ws">유효표 과반 득표 · 선출</div><div class="wn">'+esc(c?c.name:top)+' 후보</div></div></div>';
+  } else if(r.status==='closed'){
+    h+='<div class="small" style="background:var(--card-2);border:1px solid var(--line);border-radius:11px;padding:10px 13px;margin-bottom:12px;color:var(--sub);">'
+      +(tie&&topN>0?'⚖️ 최다 득표 동수입니다. 규정에 따라 재투표 또는 결선을 진행하세요.':'과반 득표자가 없습니다. 상위 후보로 결선 라운드를 개시하세요.')+'</div>';
+  }
+  h+='<div class="bars">'+sorted.map(id=>{
+    const c=cById(id); const n=t[id]; const pc=valid?Math.round(n/valid*100):0;
+    return '<div class="brow"><div class="bn">'+esc(c?c.name:id)+'</div><div class="btrack"><div class="bfill" style="width:'+(n/max*72)+'%;"></div><span class="bval">'+n+'표 <span class="pc">'+pc+'%</span></span></div></div>';
+  }).join('')+'</div>';
+  h+='<div class="small muted" style="margin-top:9px;">참여 '+total+'/'+MEMBERS.length+'명 · 유효 '+valid+'표 · 기권 '+abstain+'표</div>';
+  return h;
+}
+function renderOfficial(){
+  const or_=openRound();
+  const closed=roundsArr().filter(r=>r.status==='closed');
+  let h='';
+
+  h+='<div class="info-band">🔒<div><b>무기명 투표</b> — 화면에는 개인별 선택이 표시되지 않으며 집계 결과만 공개됩니다. 마감 전까지 선택을 변경할 수 있습니다.</div></div>';
+
+  if(or_){
+    const votes=votesOf(or_.id);
+    const myVote=votes[sess.mid];
+    const cands=(or_.cands&&or_.cands.length?or_.cands:CANDS.map(c=>c.id));
+    const notVoted=MEMBERS.filter(m=>!votes[m.id]);
+    h+='<div class="rndcard"><div class="rnd-head"><span class="rt">'+or_.no+'차 투표</span><span class="st-pill open">진행 중</span><span style="margin-left:auto;font-size:13px;color:var(--sub);font-weight:600;">참여 '+Object.keys(votes).length+'/'+MEMBERS.length+'명</span></div>';
+    h+=cands.map(id=>{
+      const c=cById(id); if(!c) return '';
+      const sel=myVote===id;
+      return '<button class="vopt'+(sel?' sel':'')+'" onclick="confirmVote(\''+or_.id+'\',\''+id+'\')">'
+        +avatarHtml(c)
+        +'<div><div class="vnm">'+esc(c.name)+'</div><div class="vsb">협회등록 '+c.reg+'회 · 연차총회 '+c.annual+'회'+(chairN(c)?' · ★위원장':'')+'</div></div>'
+        +'<span class="vck">'+(sel?'✓':'')+'</span></button>';
+    }).join('');
+    const selAb=myVote==='abstain';
+    h+='<button class="vopt'+(selAb?' sel':'')+'" onclick="confirmVote(\''+or_.id+'\',\'abstain\')"><div style="width:42px;text-align:center;font-size:22px;">⚪️</div><div><div class="vnm">기권</div><div class="vsb">이번 라운드에 투표하지 않음</div></div><span class="vck">'+(selAb?'✓':'')+'</span></button>';
+    if(myVote) h+='<div class="small" style="color:var(--ok-text);font-weight:700;margin-top:4px;">✓ 투표 완료 — 마감 전까지 변경 가능합니다</div>';
+    if(notVoted.length) h+='<div class="small muted" style="margin-top:9px;">미투표: '+notVoted.map(m=>esc(m.name)).join(', ')+'</div>';
+    if(sess.admin){
+      h+='<div class="divider"></div><div class="mrow2" style="margin-top:0;"><button class="btn danger sm" style="flex:1;" onclick="cancelRound(\''+or_.id+'\')">라운드 취소</button><button class="btn gold sm" style="flex:2;" onclick="confirmClose(\''+or_.id+'\')">마감 · 개표</button></div>';
+    }
+    h+='</div>';
+  } else {
+    h+='<div class="card" style="text-align:center;padding:30px 20px;"><div style="font-size:34px;margin-bottom:8px;">🗳️</div><div style="font-weight:800;font-size:16.5px;margin-bottom:5px;">'+(closed.length?'다음 라운드 대기 중':'아직 투표가 시작되지 않았습니다')+'</div><div class="small" style="color:var(--sub);">회의 당일 의장이 투표를 개시하면<br>이 화면에서 바로 투표할 수 있습니다.</div>'
+      +(sess.admin?'<button class="btn gold" style="margin-top:16px;" onclick="newRoundModal()">🔔 새 투표 라운드 시작</button>':'')
+      +'</div>';
+  }
+
+  if(closed.length){
+    h+='<div class="lbl" style="margin-top:20px;">개표 결과</div>';
+    h+=closed.map(r=>'<div class="rndcard"><div class="rnd-head"><span class="rt">'+r.no+'차 투표</span><span class="st-pill closed">마감</span></div>'+resultHtml(r)+'</div>').join('');
+  }
+  return h;
+}
+function confirmVote(rid,cid){
+  const c=cid==='abstain'?null:cById(cid);
+  const name=c?c.name+' 후보':'기권';
+  modal('<h2>🗳 투표 확인</h2><p style="font-size:15.5px;line-height:1.7;"><b>'+esc(name)+'</b>'+(c?'에게 투표':'으로 처리')+'하시겠습니까?<br><span class="small muted">마감 전까지 변경할 수 있습니다. 개인별 선택은 공개되지 않습니다.</span></p><div class="mrow2"><button class="btn ghost" onclick="closeModal()">취소</button><button class="btn" onclick="castVote(\''+rid+'\',\''+cid+'\')">확정</button></div>');
+}
+function castVote(rid,cid){
+  const r=(S.rounds||{})[rid];
+  if(!r||r.status!=='open'){ closeModal(); toast('이미 마감된 라운드입니다'); renderAll(); return; }
+  store.set('votes/'+rid+'/'+sess.mid,cid);
+  closeModal(); toast('투표가 반영되었습니다');
+}
+function newRoundModal(){
+  const no=roundsArr().length+1;
+  modal('<h2>🔔 '+no+'차 투표 시작</h2><div class="lbl">포함할 후보 (결선 시 일부만 선택)</div>'
+    +CANDS.map(c=>'<label class="list-modal-row" style="cursor:pointer;"><input type="checkbox" class="rcand" value="'+c.id+'" checked style="width:19px;height:19px;accent-color:var(--navy);"> '+esc(c.name)+'<span class="muted small">협회등록 '+c.reg+'회</span></label>').join('')
+    +'<div class="mrow2"><button class="btn ghost" onclick="closeModal()">취소</button><button class="btn gold" onclick="startRound()">투표 개시</button></div>');
+}
+function startRound(){
+  const sel=[].slice.call(document.querySelectorAll('.rcand:checked')).map(x=>x.value);
+  if(sel.length<1){ toast('후보를 1명 이상 선택하세요'); return; }
+  if(openRound()){ toast('이미 진행 중인 라운드가 있습니다'); closeModal(); return; }
+  const no=roundsArr().length+1;
+  const rid='r'+Date.now().toString(36);
+  store.set('rounds/'+rid,{no,cands:sel,status:'open',createdAt:Date.now()});
+  closeModal(); toast(no+'차 투표를 시작했습니다'); switchTab('vote');
+}
+function confirmClose(rid){
+  const votes=votesOf(rid); const n=Object.keys(votes).length;
+  modal('<h2>마감 · 개표</h2><p style="font-size:15px;line-height:1.7;">현재 참여 <b>'+n+'/'+MEMBERS.length+'명</b>입니다.<br>마감하면 즉시 전원에게 집계 결과가 공개되며, 이후 투표 변경이 불가합니다.</p><div class="mrow2"><button class="btn ghost" onclick="closeModal()">취소</button><button class="btn gold" onclick="closeRound(\''+rid+'\')">마감·개표</button></div>');
+}
+function closeRound(rid){
+  store.update('rounds/'+rid,{status:'closed',closedAt:Date.now()});
+  closeModal(); toast('개표되었습니다');
+}
+function cancelRound(rid){
+  modal('<h2>라운드 취소</h2><p style="font-size:14.5px;color:var(--sub);">이 라운드와 투표 내용이 삭제됩니다. 계속할까요?</p><div class="mrow2"><button class="btn ghost" onclick="closeModal()">아니오</button><button class="btn danger" onclick="store.remove(\'rounds/'+rid+'\');store.remove(\'votes/'+rid+'\');closeModal();toast(\'취소되었습니다\')">라운드 삭제</button></div>');
+}
+
+/* 내 평가표 */
+function renderEval(){
+  const ev=loadEval(); ev.scores=ev.scores||{}; ev.memos=ev.memos||{};
+  let h='<div class="info-band">⭐<div>검토하면서 6개 덕목별로 별점을 매겨 보세요. <b>이 기기에만 저장</b>되며 다른 분에게 보이지 않습니다.</div></div>';
+  h+=CANDS.map(c=>{
+    const sc=ev.scores[c.id]||{};
+    const total=SEED.criteria.reduce((a,k)=>a+(sc[k.id]||0),0);
+    return '<div class="card"><h2>'+esc(c.name)+'<span class="rt">협회등록 '+c.reg+'회</span></h2>'
+      +SEED.criteria.map(k=>{
+        const v=sc[k.id]||0;
+        return '<div class="crit-row"><div class="cl" title="'+esc(k.desc)+'">'+esc(k.label)+'</div><div class="stars">'
+          +[1,2,3,4,5].map(n=>'<button class="'+(n<=v?'on':'')+'" onclick="setScore(\''+c.id+'\',\''+k.id+'\','+n+')">★</button>').join('')
+          +'</div></div>';
+      }).join('')
+      +'<div class="evtotal"><span class="small" style="color:var(--sub);font-weight:700;">합계</span><span class="num">'+total+' <span style="font-size:12px;color:var(--mut);font-weight:600;">/ '+(SEED.criteria.length*5)+'</span></span></div>'
+      +'<div class="lbl">메모</div><textarea class="field" style="min-height:60px;" placeholder="개인 메모 (예: 질문할 내용)" onchange="setMemo(\''+c.id+'\',this.value)">'+esc(ev.memos[c.id]||'')+'</textarea>'
+      +'</div>';
+  }).join('');
+  h+='<button class="btn ghost" onclick="copyEval()">📋 내 평가 요약 복사 (논의에 붙여넣기용)</button>';
+  return h;
+}
+function setScore(cid,kid,n){
+  const ev=loadEval(); ev.scores=ev.scores||{}; ev.scores[cid]=ev.scores[cid]||{};
+  ev.scores[cid][kid]= ev.scores[cid][kid]===n?0:n;   // 같은 별 다시 누르면 해제
+  saveEval(ev); renderVote();
+}
+function setMemo(cid,v){ const ev=loadEval(); ev.memos=ev.memos||{}; ev.memos[cid]=v; saveEval(ev); }
+function copyEval(){
+  const ev=loadEval(); const sc=ev.scores||{}; const mm=ev.memos||{};
+  const lines=['[내 평가 요약]'];
+  CANDS.forEach(c=>{
+    const s=sc[c.id]||{};
+    const total=SEED.criteria.reduce((a,k)=>a+(s[k.id]||0),0);
+    if(!total&&!mm[c.id]) return;
+    lines.push('· '+c.name+' — '+total+'/'+(SEED.criteria.length*5)+'점 ('+SEED.criteria.map(k=>k.label+' '+(s[k.id]||0)).join(', ')+')');
+    if(mm[c.id]) lines.push('  메모: '+mm[c.id]);
+  });
+  if(lines.length===1){ toast('아직 입력한 평가가 없습니다'); return; }
+  copyText(lines.join('\n'),'평가 요약이 복사되었습니다');
+}
+
+/* ---------- 관리자(의장) ---------- */
+function openAdmin(){
+  if(!sess.admin){
+    modal('<h2>⚙️ 의장(관리자) 모드</h2><div class="lbl">관리자 PIN</div><input id="pinInp" class="field" type="password" inputmode="numeric" placeholder="PIN 입력"><div class="mrow2"><button class="btn ghost" onclick="closeModal()">취소</button><button class="btn" onclick="tryPin()">확인</button></div>');
+    return;
+  }
+  adminPanel();
+}
+function tryPin(){
+  if(($('pinInp').value||'').trim()===String(SEED.adminPin)){ sess.admin=true; saveSess(); adminPanel(); toast('의장 모드가 켜졌습니다'); }
+  else toast('PIN이 올바르지 않습니다');
+}
+function adminPanel(){
+  const st=settings();
+  modal('<h2>⚙️ 진행 관리</h2>'
+    +'<div class="lbl">진행 단계</div><select id="adStage" class="field">'+SEED.stages.map((s,i)=>'<option value="'+(i+1)+'"'+((st.stage||1)===i+1?' selected':'')+'>'+(i+1)+'. '+esc(s)+'</option>').join('')+'</select>'
+    +'<div class="lbl">회의 날짜 / 시간</div><div style="display:flex;gap:8px;"><input id="adDate" type="date" class="field" value="'+esc(st.date)+'"><input id="adTime" type="time" class="field" value="'+esc(st.time)+'"></div>'
+    +'<div class="lbl">장소</div><input id="adVenue" class="field" value="'+esc(st.venue)+'" placeholder="예: 본사 3층 대회의실">'
+    +'<div class="lbl">공지</div><textarea id="adNotice" class="field">'+esc(st.notice)+'</textarea>'
+    +'<div class="lbl">선출 규정</div><textarea id="adRules" class="field" style="min-height:110px;">'+esc(st.rules)+'</textarea>'
+    +'<div class="mrow2"><button class="btn ghost" onclick="closeModal()">닫기</button><button class="btn" onclick="saveAdmin()">저장</button></div>'
+    +'<div class="divider"></div>'
+    +'<div class="lbl">투표 라운드</div><button class="btn gold sm" style="width:100%;" onclick="closeModal();switchTab(\'vote\')">투표 탭에서 관리 →</button>'
+    +'<div class="lbl" style="margin-top:16px;">데이터 초기화</div>'
+    +'<div style="display:flex;gap:8px;"><button class="btn danger sm" style="flex:1;" onclick="confirmReset(\'votes\')">투표 기록</button><button class="btn danger sm" style="flex:1;" onclick="confirmReset(\'comments\')">논의 글</button><button class="btn danger sm" style="flex:1;" onclick="confirmReset(\'views\')">열람 기록</button></div>'
+    +'<div class="footer-links" style="margin-top:14px;"><button onclick="sess.admin=false;saveSess();closeModal();toast(\'의장 모드를 껐습니다\');renderAll()">의장 모드 끄기</button></div>');
+}
+function saveAdmin(){
+  store.update('settings',{stage:parseInt($('adStage').value,10)||1,date:$('adDate').value||'',time:$('adTime').value||'',venue:($('adVenue').value||'').trim(),notice:$('adNotice').value||'',rules:$('adRules').value||''});
+  closeModal(); toast('저장되었습니다');
+}
+function confirmReset(kind){
+  const label={votes:'투표 라운드·기록',comments:'논의 글',views:'열람 기록'}[kind];
+  modal('<h2>⚠️ 초기화</h2><p style="font-size:14.5px;color:var(--sub);line-height:1.7;"><b>'+label+'</b>을(를) 전부 삭제합니다.<br>되돌릴 수 없습니다. 계속할까요?</p><div class="mrow2"><button class="btn ghost" onclick="adminPanel()">취소</button><button class="btn danger" onclick="doReset(\''+kind+'\')">삭제</button></div>');
+}
+function doReset(kind){
+  if(kind==='votes'){ store.remove('votes'); store.remove('rounds'); }
+  else store.remove(kind);
+  closeModal(); toast('초기화되었습니다');
+}
+
+/* =====================================================================
+   7) 시작
+   ===================================================================== */
+$('inpCode').addEventListener('keydown',e=>{ if(e.key==='Enter') submitCode(); });
+store.sub(snap=>{ S=snap||{}; if(sess.codeOk&&sess.mid) renderAll(); });
+route();
+</script>
+</body>
+</html>
